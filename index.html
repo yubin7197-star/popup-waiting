@@ -144,7 +144,7 @@ const Wait = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const TITLE = document.title, CFG = {"url":"demo","q":"","name":""}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
+const TITLE = document.title, CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":""}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
 let srv, keys, feed, me = null, ac = null, heard = 0, ring = 0, timer = 0, busy = false;
 const show = id => { for (const m of ['msg', 'form', 'tk']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; show('msg'); };
 const store = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
