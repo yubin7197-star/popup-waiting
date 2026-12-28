@@ -11,7 +11,7 @@ main{max-width:460px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend,label.t{font-weight:600;padding:0;margin-bottom:8px;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{position:relative}.two input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .two span{display:grid;place-items:center;height:64px;border:1px solid var(--edge);border-radius:3px;font-size:21px;font-weight:600}.two input:checked+span{border:3px solid var(--key);color:var(--key)}.two input:focus-visible+span{outline:3px solid var(--key);outline-offset:2px}
-input[type=tel]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
+input[type=tel],input[type=text],input[type=password]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
 .ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:22px;height:22px;flex:none;margin:2px 0;accent-color:var(--key)}
 .big{width:100%;min-height:60px;font-size:19px}
 .no{font-size:112px;line-height:1;font-weight:700;color:var(--key)}.st{font-size:22px;font-weight:700}
@@ -40,11 +40,14 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}dialog form{display:grid;gap:18px}
 @media(max-width:620px){.row{grid-template-columns:72px 1fr}.row .b{grid-column:1/-1}.row .b>*{flex:1}}
 </style></head><body>
-<header><h1>웨이팅 관리</h1><span id="net" class="mute">연결 중</span><button id="add">직접 접수</button><button id="gate">접수 중지</button></header><p id="bar" hidden></p>
+<header><h1>웨이팅 관리</h1><span id="net" class="mute">연결 중</span><button id="cfg">문자 설정</button><button id="add">직접 접수</button><button id="gate">접수 중지</button></header><p id="bar" hidden></p>
 <div id="desk"><p id="say" style="padding:24px 0">여는 중입니다.</p><div id="app" hidden><div class="figs"><div><span class="mute">기다리는 중</span><b id="a"></b></div><div><span class="mute">호출 중</span><b id="b"></b></div><div><span class="mute">오늘 입장</span><b id="c"></b></div></div>
-<div class="next"><span id="nx"></span><label class="ck"><input type="checkbox" id="sms"><span>호출할 때 문자 앱도 열기 (문자를 보낼 수 있는 폰에서만)</span></label></div>
+<div class="next"><span id="nx"></span><p id="auto" hidden></p><label class="ck" id="man"><input type="checkbox" id="sms"><span>호출할 때 문자 앱도 열기 (문자를 보낼 수 있는 폰에서만)</span></label></div>
 <section id="s1" hidden><h2>호출한 손님</h2><div id="l1"></div></section><section><h2>기다리는 손님</h2><div id="l2"></div></section><details><summary id="sm"></summary><div id="l3"></div></details></div></div>
 <dialog id="da"><form id="fa"><h2>직접 접수</h2><fieldset><legend>입장 인원</legend><div class="two"><label><input type="radio" name="party" id="p1" value="1" required><span>1명</span></label><label><input type="radio" name="party" id="p2" value="2"><span>2명</span></label></div></fieldset><div><label class="t" for="tel">휴대폰 번호 (없으면 비워 두세요)</label><input type="tel" id="tel" inputmode="numeric" autocomplete="off" maxlength="16"></div><p class="warn" id="er" role="alert" hidden></p><div class="two"><button type="button" id="no">닫기</button><button class="key" id="go">접수</button></div></form></dialog>
+<dialog id="ds"><form id="fs"><h2>자동 문자 설정</h2><p class="mute">호출을 누르면 솔라피로 문자를 바로 보냅니다. 열쇠는 이 기기에만 저장되므로 호출을 누를 기기마다 한 번씩 넣어 주세요.</p>
+<div><label class="t" for="sk">API Key</label><input type="text" id="sk" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label class="t" for="ss">API Secret</label><input type="password" id="ss" autocomplete="off"></div><div><label class="t" for="sf">등록한 발신번호</label><input type="tel" id="sf" autocomplete="off"></div><div><label class="t" for="st">시험 문자를 받을 번호</label><input type="tel" id="st" autocomplete="off"></div>
+<p class="warn" id="se" role="alert" hidden></p><button class="key" id="sgo">시험 문자 보내고 저장</button><div class="two"><button type="button" id="soff">자동 문자 끄기</button><button type="button" id="sno">닫기</button></div></form></dialog>
 <dialog id="dc"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><div class="two"><button value="no">닫기</button><button class="key" value="yes" id="dy"></button></div></form></dialog>
 <script>// 웨이팅 공통 규칙. 손님 화면, 직원 화면, 준비 스크립트가 함께 쓴다
 // 서버 기록은 한 번 쓰면 고칠 수 없다. 번호를 먼저 쓴 사람만 그 번호를 가지므로 같은 번호가 두 번 나가지 않는다
@@ -56,6 +59,7 @@ const Wait = (() => {
   const shopOf = code => sha('popup-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
   const phone = s => { const d = String(s || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; }, fmt = d => d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
 
+  const timed = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
   // 서버 없이 눌러 보는 체험판. 이 기기의 브라우저에만 저장하고, 같은 브라우저의 다른 탭과는 이어진다
   const DEMO = 'demodemodemodemo', SECRET = 'demo';
   function demo() {
@@ -69,7 +73,6 @@ const Wait = (() => {
     if (url === 'demo') return demo();
     const at = (id, more = '') => `${url.replace(/\/+$/, '')}/shops/${shop}/events${id ? '/' + id : ''}.json${q || (more ? '?' : '')}${q && more ? '&' : ''}${more}`;
     const range = (a, b) => `orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(JSON.stringify(a))}&endAt=${encodeURIComponent(JSON.stringify(b))}`;
-    const timed = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
     async function get(id, more) { const r = await fetch(at(id, more), { signal: timed(12000) }); if (!r.ok) throw new Error('server ' + r.status); return r.json(); }
     return {
       one: id => get(id), list: (a, b) => get('', range(a, b)).then(x => x || {}), stream: (a, b) => new EventSource(at('', range(a, b))),
@@ -107,6 +110,14 @@ const Wait = (() => {
     throw new Error('full');
   }
 
+  // ---------- 자동 문자(솔라피). 열쇠는 보내는 기기에만 둔다. 접수되면 '', 거절되면 이유, 답을 못 받으면 예외
+  async function sms({ key, secret, from }, to, text) {
+    const date = new Date().toISOString(), salt = rand(32), k = await S.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const signature = [...new Uint8Array(await S.sign('HMAC', k, enc.encode(date + salt)))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const r = await fetch('https://api.solapi.com/messages/v4/send-many/detail', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `HMAC-SHA256 apiKey=${key}, date=${date}, salt=${salt}, signature=${signature}` }, body: JSON.stringify({ messages: [{ to, from, text }] }), signal: timed(15000) });
+    const j = await r.json(), bad = j.failedMessageList?.[0]; return !r.ok ? j.errorMessage || '오류 ' + r.status : bad ? bad.statusMessage || '거절됨' : '';
+  }
+
   const good = new Map(); // 확인한 서명은 다시 계산하지 않는다
   async function fold(rec, keys, day) {
     const T = new Map(), ev = []; let open = true;
@@ -121,7 +132,7 @@ const Wait = (() => {
       if (e.k === 'open' || e.k === 'close') { open = e.k === 'open'; continue; }
       const t = T.get(e.n); if (!t) continue;
       if (e.x) { if ((t.st !== 'wait' && t.st !== 'call') || typeof e.token !== 'string' || await sha(e.token) !== t.h) continue; t.by = '손님'; }
-      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.calls++; } else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
+      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.calls++; t.text = ''; } else if (e.k === 'smsok' || e.k === 'smsno') t.text = e.k; else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
     }
     const list = [...T.values()].sort((a, b) => a.n - b.n);
     return { open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
@@ -137,14 +148,21 @@ const Wait = (() => {
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { DEMO, SECRET, MAX, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { sms, DEMO, SECRET, MAX, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
 const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":""}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : '')).split('.'), OUT = 'popup-wait-out-' + code;
 let srv, keys, rec = {}, S = null, es = null, day = Wait.today(), beat = 0, tels = new Map(), sending = false, drawing = Promise.resolve(), ask = null;
 const out = () => { try { return JSON.parse(localStorage.getItem(OUT)) || {}; } catch (e) { return {}; } }, setOut = o => localStorage.setItem(OUT, JSON.stringify(o));
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(`${CFG.name ? `[${CFG.name}] ` : ''}대기번호 ${t.n}번 고객님, 지금 입장하실 차례입니다. 매장 입구로 와 주세요.`)}` : '';
+const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set();
+const words = n => `${CFG.name ? `[${CFG.name}] ` : ''}대기번호 ${n}번 고객님, 입장하실 차례입니다. 매장 입구로 와 주세요.`;
+// 답을 받지 못하면 다시 보내지 않는다. 이미 갔을 수 있어 직원이 보고 고른다
+async function text(t) {
+  const a = api(); if (!a || !t?.tel || going.has(t.n)) return; going.add(t.n); why.delete(t.n); let x; try { x = await Wait.sms(a, t.tel, words(t.n)); } catch (e) { x = '인터넷 문제로 보냈는지 확인하지 못했습니다'; }
+  going.delete(t.n); if (x) why.set(t.n, x); send(x ? 'smsno' : 'smsok', t.n);
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(words(t.n))}` : '';
 const mins = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간 ${m % 60}분`; };
 // 누른 것은 먼저 이 기기에 적고 보낸다. 인터넷이 끊겨도 남아 있다가 이어지면 올라간다
 async function flush() {
@@ -156,12 +174,13 @@ const draw = () => drawing = drawing.then(paint).catch(e => console.error(e));
 async function paint() {
   if (!keys) return; const wait = out(); S = await Wait.fold({ ...rec, ...wait }, keys, day);
   for (const t of S.list) { if (t.p && !tels.has(t.p)) tels.set(t.p, Wait.phone(await Wait.unseal(keys, t.p).catch(() => ''))); t.tel = tels.get(t.p) || ''; }
-  const by = (...k) => S.list.filter(t => k.includes(t.st)), w = by('wait'), c = by('call').sort((a, b) => a.call - b.call), d = by('in', 'miss', 'cancel').sort((a, b) => b.done - a.done), live = [...w, ...c], twice = new Set(live.map(t => t.tel).filter((x, i, a) => x && a.indexOf(x) !== i)), ppl = l => l.reduce((a, t) => a + t.party, 0), sms = $('sms').checked;
+  const by = (...k) => S.list.filter(t => k.includes(t.st)), w = by('wait'), c = by('call').sort((a, b) => a.call - b.call), d = by('in', 'miss', 'cancel').sort((a, b) => b.done - a.done), live = [...w, ...c], twice = new Set(live.map(t => t.tel).filter((x, i, a) => x && a.indexOf(x) !== i)), ppl = l => l.reduce((a, t) => a + t.party, 0), auto = !!api(), sms = !auto && $('sms').checked; $('man').hidden = auto; $('auto').hidden = !auto; $('auto').textContent = '자동 문자 켜짐: 호출하면 손님에게 문자가 바로 갑니다.';
+  const sent = t => going.has(t.n) ? ', 문자 보내는 중' : t.text === 'smsok' ? ', 문자 보냄' : t.text === 'smsno' ? `</div><div class="warn">문자 실패${why.has(t.n) ? ': ' + esc(why.get(t.n)) : ''}` : '';
   const call = (t, txt, cls = '') => sms && t.tel ? `<a class="btn ${cls}" data-k="call" data-n="${t.n}" href="${esc(line(t))}">${txt}</a>` : `<button class="${cls}" data-k="call" data-n="${t.n}">${txt}</button>`, btn = (k, t, txt, cls = '') => `<button class="${cls}" data-k="${k}" data-n="${t.n}">${txt}</button>`;
   const row = (t, sub, b, on) => `<div class="row ${on ? 'on' : ''}"><b>${t.n}</b><div><strong>${t.party}명</strong> ${t.tel ? Wait.fmt(t.tel) : t.p ? '번호 확인 안 됨' : '번호 없음'}${twice.has(t.tel) ? ' <span class="warn">같은 번호로 중복 접수</span>' : ''}<div class="mute">${sub}</div></div><div class="b">${b}</div></div>`;
   $('a').textContent = `${w.length}팀 ${ppl(w)}명`; $('b').textContent = `${c.length}팀`; $('c').textContent = `${by('in').length}팀 ${ppl(by('in'))}명`;
   $('nx').innerHTML = w.length ? call(w[0], `다음 손님 호출: ${w[0].n}번 ${w[0].party}명`, 'key big') : '<p class="mute">기다리는 손님이 없습니다.</p>';
-  $('s1').hidden = !c.length; $('l1').innerHTML = c.map(t => row(t, `호출한 지 ${mins(t.call)}${t.calls > 1 ? `, ${t.calls}번 호출` : ''}`, btn('in', t, '입장', 'key') + call(t, '다시 호출') + btn('miss', t, '부재'), 1)).join('');
+  $('s1').hidden = !c.length; $('l1').innerHTML = c.map(t => row(t, `호출한 지 ${mins(t.call)}${t.calls > 1 ? `, ${t.calls}번 호출` : ''}${sent(t)}`, btn('in', t, '입장', 'key') + call(t, '다시 호출') + btn('miss', t, '부재'), 1)).join('');
   $('l2').innerHTML = w.map(t => row(t, `${mins(t.at)} 기다림`, call(t, '호출') + btn('cancel', t, '취소'))).join('') || '<p class="mute">없음</p>';
   $('sm').textContent = `끝난 손님 ${d.length}팀`; $('l3').innerHTML = d.map(t => row(t, { in: '입장', miss: '부재', cancel: t.by ? '손님이 취소' : '직원이 취소' }[t.st], btn('back', t, '대기로 되돌리기'))).join('');
   $('gate').textContent = S.open ? '접수 중지' : '접수 다시 받기'; $('gate').className = S.open ? '' : 'key'; const n = Object.keys(wait).length, on = es && es.readyState === 1;
@@ -175,7 +194,18 @@ function listen() {
 }
 const confirm2 = (t, p, y, f) => { $('dt').textContent = t; $('dp').textContent = p; $('dy').textContent = y; ask = f; $('dc').returnValue = ''; $('dc').showModal(); };
 $('dc').onclose = () => { if ($('dc').returnValue === 'yes') ask(); };
-$('desk').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const n = +b.dataset.n, k = b.dataset.k; if (k === 'cancel') return confirm2(`${n}번 접수를 취소할까요?`, '손님 화면에도 취소로 나옵니다.', '취소하기', () => send(k, n)); send(k, n); };
+$('desk').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const n = +b.dataset.n, k = b.dataset.k; if (k === 'cancel') return confirm2(`${n}번 접수를 취소할까요?`, '손님 화면에도 취소로 나옵니다.', '취소하기', () => send(k, n));
+  // 두 번 눌려 다음 손님까지 불리지 않게 한다
+  if (b.closest('#nx')) { if (Date.now() - tap < 1000) return e.preventDefault(); tap = Date.now(); }
+  send(k, n); if (k === 'call') text(S.get(n)); };
+let tap = 0;
+$('cfg').hidden = CFG.url === 'demo'; $('cfg').onclick = () => { const a = api(); $('fs').reset(); $('se').hidden = true; $('sk').value = a?.key || ''; $('sf').value = a?.from || ''; $('ss').placeholder = a ? '저장됨. 바꿀 때만 입력' : ''; $('soff').hidden = !a; $('ds').showModal(); };
+$('sno').onclick = () => $('ds').close(); $('soff').onclick = () => { localStorage.removeItem(SMS); $('ds').close(); draw(); };
+$('fs').onsubmit = async e => {
+  e.preventDefault(); const bad = t => { $('se').textContent = t; $('se').hidden = false; }, a = { key: $('sk').value.trim(), secret: $('ss').value.trim() || api()?.secret || '', from: $('sf').value.replace(/\D/g, '') }, to = Wait.phone($('st').value);
+  if (!a.key || !a.secret) return bad('API Key와 API Secret을 모두 넣어 주세요.'); if (!/^\d{8,12}$/.test(a.from)) return bad('발신번호를 확인해 주세요.'); if (!to) return bad('시험 문자를 받을 휴대폰 번호를 확인해 주세요.');
+  $('sgo').disabled = true; try { const x = await Wait.sms(a, to, `${CFG.name ? `[${CFG.name}] ` : ''}웨이팅 자동 문자 시험입니다.`); if (x) bad('보내지 못했습니다: ' + x); else { localStorage.setItem(SMS, JSON.stringify(a)); $('ds').close(); draw(); } } catch (x) { bad('솔라피에 연결하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'); } $('sgo').disabled = false;
+};
 $('gate').onclick = () => S && (S.open ? confirm2('새 접수를 중지할까요?', '이미 접수한 손님은 그대로 기다립니다.', '중지하기', () => send('close')) : send('open'));
 $('sms').onchange = () => { try { localStorage.setItem('popup-wait-sms', $('sms').checked ? 1 : 0); } catch (e) {} draw(); };
 $('add').onclick = () => { if (!keys) return; $('fa').reset(); $('er').hidden = true; $('da').showModal(); }; $('no').onclick = () => $('da').close();
