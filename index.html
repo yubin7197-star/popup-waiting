@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>웨이팅</title><style>:root{color-scheme:only light;--ink:#191919;--mute:#4f4f4f;--line:#d2d2d2;--edge:#a9a9a9;--soft:#f2f2f2;--key:#1f2937;--sel:#fff3bf;--warn:#c02a00}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p{margin:0}h1{font-size:26px;line-height:1.3;font-weight:700}h2{font-size:19px;font-weight:700}
+button,input,.btn{font:inherit;color:inherit;border-radius:3px}button,.btn{cursor:pointer;touch-action:manipulation;min-height:48px;padding:0 16px;border:1px solid var(--edge);background:#fff;font-weight:600;text-decoration:none;display:inline-grid;place-items:center}
+.key{background:var(--key);border-color:var(--key);color:#fff}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.mute{color:var(--mute);font-size:15px}.warn{color:var(--warn);font-weight:600}
+main{max-width:460px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend,label.t{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{position:relative}.two input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.two span{display:grid;place-items:center;height:64px;border:1px solid var(--edge);border-radius:3px;font-size:21px;font-weight:600}.two input:checked+span{border:3px solid var(--key);color:var(--key)}.two input:focus-visible+span{outline:3px solid var(--key);outline-offset:2px}
+input[type=tel]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
+.ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:22px;height:22px;flex:none;margin:2px 0;accent-color:var(--key)}
+.big{width:100%;min-height:60px;font-size:19px}
+.no{font-size:112px;line-height:1;font-weight:700;color:var(--key)}.st{font-size:22px;font-weight:700}
+#tk{text-align:center}#tk .foot{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:12px;justify-items:center}
+body.call{background:var(--key);color:#fff}body.call .no,body.call .mute{color:#fff}body.call .foot button{background:transparent;color:#fff;border-color:#fff}body.call .ok{background:#fff!important;color:var(--key)!important}
+/* 직원 */
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--edge);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;z-index:1}header h1{font-size:19px;margin-right:auto}
+#desk{max-width:900px;margin:0 auto;padding:0 16px 64px}#bar{background:#fdeae4;color:var(--warn);padding:10px 16px;font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0;gap:12px}.figs b{display:block;font-size:32px;line-height:1.15}
+.next{padding-bottom:20px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:84px 1fr auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.row>b{font-size:32px;line-height:1}.row .b{display:flex;gap:8px;flex-wrap:wrap}.row.on{background:var(--sel);margin:0 -16px;padding-inline:16px}
+section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight:700;border-top:1px solid var(--line)}
+/* 태블릿 접수: 왼쪽 광고, 오른쪽 접수 */
+#kiosk{height:100dvh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+#ad{position:relative;background:var(--key);color:#fff;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ad strong{font-size:clamp(32px,4.5vw,60px);line-height:1.2;text-align:center;padding:24px}
+#ad img,#ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;pointer-events:none}#ad .on{opacity:1}
+#right{overflow-y:auto;padding:clamp(16px,3vh,36px) clamp(20px,3vw,48px);display:grid;align-content:center}#right>*{width:100%;max-width:520px;margin-inline:auto;display:grid;gap:clamp(8px,1.7vh,18px)}
+#right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}
+#num{height:clamp(46px,7vh,64px);border:1px solid var(--edge);border-radius:3px;display:grid;place-items:center;font-size:30px;font-weight:600;letter-spacing:.02em}#num.no0{color:#767676;font-weight:400}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:clamp(44px,7.2vh,68px);font-size:25px}.pad button:active{background:var(--soft)}
+#right .ck{font-size:15px;line-height:1.45}
+#done{text-align:center}#done .no{font-size:clamp(96px,17vh,150px)}#qr{width:min(230px,28vh);margin:auto}#qr svg{display:block;width:100%;height:auto}
+#set ol{margin:0;padding:0;list-style:none;max-height:38vh;overflow:auto}#set li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}#set li span{flex:1}#set input[type=number]{width:90px;height:48px;border:1px solid var(--edge);padding:0 10px}#set{width:min(560px,calc(100vw - 32px))}
+@media(orientation:portrait){#kiosk{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) auto}}
+@media(prefers-reduced-motion:reduce){#ad *{transition:none}}
+dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}dialog form{display:grid;gap:18px}
+@media(max-width:620px){.row{grid-template-columns:72px 1fr}.row .b{grid-column:1/-1}.row .b>*{flex:1}}
+</style></head><body>
+<main id="msg"><h1>웨이팅</h1><p id="say">여는 중입니다.</p></main>
+<main id="form" hidden><h1>웨이팅</h1><p id="now"></p>
+<form id="f" style="display:grid;gap:24px"><fieldset><legend>입장 인원</legend><div class="two"><label><input type="radio" name="party" id="p1" value="1" required><span>1명</span></label><label><input type="radio" name="party" id="p2" value="2"><span>2명</span></label></div><p class="mute">한 번에 최대 2명까지 접수할 수 있습니다.</p></fieldset>
+<div><label class="t" for="tel">휴대폰 번호</label><input type="tel" id="tel" inputmode="numeric" autocomplete="tel-national" placeholder="010-0000-0000" maxlength="16" required></div>
+<label class="ck"><input type="checkbox" id="ok" required><span>입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.</span></label>
+<p class="warn" id="er" role="alert" hidden></p><button class="key big" id="go">접수하기</button></form></main>
+<main id="tk" hidden><p id="who" class="mute"></p><p class="no" id="no"></p><p class="st" id="st" role="status"></p><p id="more"></p><button class="key big ok" id="hush" hidden>확인했습니다</button><button class="key big" id="snd" hidden>알림음 켜기</button>
+<div class="foot"><p class="mute" id="tip">이 화면을 켜 두면 차례가 됐을 때 <span id="how">소리와 진동으로</span> 알려 드립니다. 화면을 끄면 소리가 나지 않을 수 있습니다.</p><p class="mute" id="net" hidden>인터넷 연결을 확인하고 있습니다.</p><button id="quit">접수 취소</button><button id="again" hidden>새로 접수하기</button></div></main>
+<dialog id="dq"><form method="dialog"><h2>접수를 취소할까요?</h2><p>취소하면 이 번호는 다시 쓸 수 없습니다.</p><div class="two"><button value="no">계속 기다리기</button><button class="key" value="yes">취소하기</button></div></form></dialog>
+<script>// 웨이팅 공통 규칙. 손님 화면, 직원 화면, 준비 스크립트가 함께 쓴다
+// 서버 기록은 한 번 쓰면 고칠 수 없다. 번호를 먼저 쓴 사람만 그 번호를 가지므로 같은 번호가 두 번 나가지 않는다
+const Wait = (() => {
+  const MAX = 2, enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle, EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, DH = { name: 'ECDH', namedCurve: 'P-256' };
+  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const sha = async s => [...new Uint8Array(await S.digest('SHA-256', enc.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
+  const shopOf = code => sha('dinto-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
+  const phone = s => { const d = String(s || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; }, fmt = d => d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+
+  // 서버 없이 눌러 보는 체험판. 이 기기의 브라우저에만 저장하고, 같은 브라우저의 다른 탭과는 이어진다
+  const DEMO = 'demodemodemodemo', SECRET = 'demo';
+  function demo() {
+    const P = 'wait-demo/', all = () => Object.keys(localStorage).filter(k => k.startsWith(P)).sort().map(k => [k.slice(P.length), localStorage.getItem(k)]);
+    if (!document.getElementById('demo')) { const d = document.createElement('p'); d.id = 'demo'; d.textContent = '체험 화면입니다. 접수는 이 기기에만 저장되고 문자는 가지 않습니다.'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:3px 12px;background:#fff3bf;color:#191919;font-size:13px;text-align:center;pointer-events:none;z-index:9'; document.body.append(d); }
+    const list = async (a, b) => Object.fromEntries(all().filter(([k]) => k >= a && k <= b)), put = async (id, s) => { const o = localStorage.getItem(P + id); if (o !== null && o !== s) return false; localStorage.setItem(P + id, s); return true; };
+    return { list, put, one: async id => localStorage.getItem(P + id) || (id === 'keys' ? (await put(id, await makeKeys(SECRET)), localStorage.getItem(P + id)) : null),
+      stream(a, b) { const f = {}, es = { readyState: 1, addEventListener: (k, v) => { f[k] = v; }, close: () => clearInterval(t) }; let was = null; const t = setInterval(async () => { const d = await list(a, b), j = JSON.stringify(d); if (was === null) es.onopen?.(); if (j !== was) { was = j; f.put({ data: JSON.stringify({ path: '/', data: d }) }); } else f['keep-alive']?.(); }, 300); return es; } };
+  }
+  function server(url, shop, q = '') {
+    if (url === 'demo') return demo();
+    const at = (id, more = '') => `${url.replace(/\/+$/, '')}/shops/${shop}/events${id ? '/' + id : ''}.json${q || (more ? '?' : '')}${q && more ? '&' : ''}${more}`;
+    const range = (a, b) => `orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(JSON.stringify(a))}&endAt=${encodeURIComponent(JSON.stringify(b))}`;
+    const timed = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
+    async function get(id, more) { const r = await fetch(at(id, more), { signal: timed(12000) }); if (!r.ok) throw new Error('server ' + r.status); return r.json(); }
+    return {
+      one: id => get(id), list: (a, b) => get('', range(a, b)).then(x => x || {}), stream: (a, b) => new EventSource(at('', range(a, b))),
+      // true 저장됨, false 이미 다른 내용이 있음
+      async put(id, s) { const r = await fetch(at(id, 'print=silent'), { method: 'PUT', body: JSON.stringify(s), signal: timed(12000), keepalive: true }); if (r.status === 401 || r.status === 403) return false; if (!r.ok) throw new Error('server ' + r.status); return true; }
+    };
+  }
+
+  // ---------- 열쇠. 서명은 직원만 할 수 있고, 전화번호는 직원 링크로만 풀린다
+  const lock = async secret => S.importKey('raw', await S.digest('SHA-256', enc.encode(secret)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  async function makeKeys(secret) {
+    const s = await S.generateKey(EC, true, ['sign', 'verify']), d = await S.generateKey(DH, true, ['deriveBits']), iv = crypto.getRandomValues(new Uint8Array(12));
+    const priv = JSON.stringify([await S.exportKey('jwk', s.privateKey), await S.exportKey('jwk', d.privateKey)]);
+    return JSON.stringify({ sig: b64(await S.exportKey('raw', s.publicKey)), enc: b64(await S.exportKey('raw', d.publicKey)), iv: b64(iv), priv: b64(await S.encrypt({ name: 'AES-GCM', iv }, await lock(secret), enc.encode(priv))) });
+  }
+  async function openKeys(rec, secret) {
+    const k = JSON.parse(rec), o = { sig: await S.importKey('raw', un(k.sig), EC, true, ['verify']), enc: await S.importKey('raw', un(k.enc), DH, true, []) };
+    if (secret) { const [s, d] = JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: un(k.iv) }, await lock(secret), un(k.priv)))); o.sign = await S.importKey('jwk', s, EC, false, ['sign']); o.open = await S.importKey('jwk', d, DH, false, ['deriveBits']); }
+    return o;
+  }
+  const mix = async (pub, priv, use) => S.importKey('raw', await S.deriveBits({ name: 'ECDH', public: pub }, priv, 256), 'AES-GCM', false, [use]);
+  async function seal(keys, text) {
+    const e = await S.generateKey(DH, true, ['deriveBits']), iv = crypto.getRandomValues(new Uint8Array(12));
+    return [await S.exportKey('raw', e.publicKey), iv, await S.encrypt({ name: 'AES-GCM', iv }, await mix(keys.enc, e.privateKey, 'encrypt'), enc.encode(text))].map(b64).join('.');
+  }
+  async function unseal(keys, s) { const [p, iv, c] = s.split('.').map(un); return dec.decode(await S.decrypt({ name: 'AES-GCM', iv }, await mix(await S.importKey('raw', p, DH, false, []), keys.open, 'decrypt'), c)); }
+
+  // ---------- 기록
+  const act = (k, n, at = Date.now()) => ({ id: `${today(at)}-s-${at}-${rand(6)}`, b: JSON.stringify({ k, n, at }) });
+  const signed = async (keys, e) => JSON.stringify({ b: e.b, sig: b64(await S.sign(SIG, keys.sign, enc.encode(e.id + '\n' + e.b))) });
+  async function join(srv, keys, { party, tel }, known = 0) {
+    if (![1, MAX].includes(party)) throw new Error('party');
+    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel ? await seal(keys, tel) : '' });
+    for (let n = known + 1; n < 10000; n++) if (await srv.put(`${day}-j-${pad(n)}`, s)) return { day, n, token, party };
+    throw new Error('full');
+  }
+
+  const good = new Map(); // 확인한 서명은 다시 계산하지 않는다
+  async function fold(rec, keys, day) {
+    const T = new Map(), ev = []; let open = true;
+    for (const [id, s] of Object.entries(rec)) try {
+      if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= MAX && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, st: 'wait', call: 0, calls: 0, done: 0 }); }
+      else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
+      else if (/^s-\d{13}-/.test(k)) { const c = id + s; if (!good.has(c)) good.set(c, await S.verify(SIG, keys.sig, un(v.sig), enc.encode(id + '\n' + v.b)).catch(() => false)); if (good.get(c)) ev.push(JSON.parse(v.b)); }
+    } catch (e) {}
+    ev.sort((a, b) => a.at - b.at);
+    for (const e of ev) {
+      if (e.k === 'open' || e.k === 'close') { open = e.k === 'open'; continue; }
+      const t = T.get(e.n); if (!t) continue;
+      if (e.x) { if ((t.st !== 'wait' && t.st !== 'call') || typeof e.token !== 'string' || await sha(e.token) !== t.h) continue; t.by = '손님'; }
+      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.calls++; } else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
+    }
+    const list = [...T.values()].sort((a, b) => a.n - b.n);
+    return { open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
+  }
+  // 손님·태블릿용 받기. 처음엔 하루치를 한 번, 그 뒤에는 새로 생긴 것만 받아 서버 사용량을 줄인다
+  function feed(srv, keys) {
+    let day = '', rec = {}, turn = 0;
+    return async (d, all, upto) => {
+      if (all || d !== day) { rec = await srv.list(d, d + '~'); day = d; turn = 0; return fold(rec, keys, d); }
+      const ks = Object.keys(rec), n = Math.max(0, ...ks.map(k => +(k.match(/-j-(\d{4})$/) || [])[1] || 0)), t = Math.max(0, ...ks.map(k => +(k.match(/-s-(\d{13})-/) || [])[1] || 0).filter(x => x < Date.now() + 6e5));
+      // 기기마다 시계가 조금 달라 2분 겹쳐서 받는다
+      const want = [[`${d}-s-${t ? t - 120000 : 0}`, d + '-s-~']]; if (!upto) want.push([`${d}-j-${pad(n + 1)}`, d + '-j-~']); if (turn++ % 4 === 0) want.push([d + '-x-0000', `${d}-x-${pad(upto || 9999)}`]);
+      Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
+    };
+  }
+  return { DEMO, SECRET, MAX, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+})();
+if (typeof module !== 'undefined') module.exports = Wait;
+</script><script>
+const TITLE = document.title, CFG = {"url":"demo","q":"","name":""}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'dinto-wait-' + code;
+let srv, keys, feed, me = null, ac = null, heard = 0, ring = 0, timer = 0, busy = false;
+const show = id => { for (const m of ['msg', 'form', 'tk']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; show('msg'); };
+const store = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
+function sound() { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
+function beep() { navigator.vibrate?.([400, 150, 400, 150, 700]); if (ac) for (const [i, f] of [880, 1175, 1568].entries()) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .28; o.frequency.value = f; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .26); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .27); } }
+function hush() { clearInterval(ring); ring = 0; $('hush').hidden = true; heard = me?.heard || 0; }
+const awake = () => { if (me && document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
+const pull = all => feed(me ? me.day : Wait.today(), all, me?.n);
+function draw(s) {
+  if (!me) { const w = s.list.filter(t => t.st === 'wait').length; $('now').textContent = !s.open ? '지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.' : w ? `지금 ${w}팀이 기다리고 있습니다.` : '지금 바로 접수할 수 있습니다.'; $('f').hidden = !s.open; return show('form'); }
+  const t = s.get(me.n); if (!t) { me = null; store(null); return say('접수한 번호를 찾지 못했습니다. 현장 직원에게 문의해 주세요.'); } const a = s.ahead(me.n).length, end = ['in', 'miss', 'cancel'].includes(t.st);
+  $('who').textContent = `대기번호, ${t.party}명`; $('no').textContent = t.n;
+  $('st').textContent = { wait: a ? `앞에 ${a}팀 있습니다` : '다음 차례입니다', call: '지금 입장하실 차례입니다', in: '입장이 완료됐습니다', miss: '호출에 응답이 없어 순서가 지났습니다', cancel: '접수가 취소됐습니다' }[t.st];
+  $('more').textContent = { wait: a < 3 ? '매장 가까이에서 기다려 주세요.' : '', call: '이 화면을 직원에게 보여 주세요.', miss: '현장 직원에게 말씀해 주세요.' }[t.st] || '';
+  document.body.classList.toggle('call', t.st === 'call'); document.title = t.st === 'call' ? '입장하실 차례입니다' : `${t.n}번 ${t.st === 'wait' ? `앞에 ${a}팀` : ''}`;
+  if (t.st === 'call' && t.call > (me.heard || 0) && t.call !== heard) { heard = t.call; $('hush').hidden = false; clearInterval(ring); let k = 0; beep(); ring = setInterval(() => ++k < 20 ? beep() : clearInterval(ring), 3000); $('hush').onclick = () => { me.heard = t.call; store(me); hush(); }; }
+  if (t.st !== 'call') hush();
+  $('snd').hidden = !!ac || end; $('quit').hidden = end; $('tip').hidden = end || t.st === 'call'; $('again').hidden = !end; me.end = end; me.near = a <= 5; show('tk');
+}
+async function loop(all) {
+  clearTimeout(timer); let ok = true; try { draw(await pull(all)); } catch (e) { ok = false; }
+  $('net').hidden = ok; if (!me && !ok && $('form').hidden) say('인터넷 연결을 확인하고 있습니다.');
+  if (!me?.end) timer = setTimeout(loop, !ok ? 6000 : document.hidden ? 20000 : !me ? 20000 : me.near ? 5000 : 10000);
+}
+$('f').onsubmit = async e => {
+  e.preventDefault(); if (busy) return; const tel = Wait.phone($('tel').value), bad = t => { $('er').textContent = t; $('er').hidden = !t; };
+  if (!tel) { bad('휴대폰 번호를 다시 확인해 주세요.'); return $('tel').focus(); } bad(''); sound(); busy = true; $('go').disabled = true; $('go').textContent = '접수하고 있습니다';
+  try { const s = await pull(true); if (!s.open) return draw(s); me = await Wait.join(srv, keys, { party: +new FormData($('f')).get('party'), tel }, s.last); store(me); awake(); await loop(true); scrollTo(0, 0); }
+  catch (e) { bad('접수되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+  finally { busy = false; $('go').disabled = false; $('go').textContent = '접수하기'; }
+};
+$('tel').oninput = e => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? Wait.fmt(d) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; };
+$('snd').onclick = () => { sound(); beep(); $('snd').hidden = true; };
+$('quit').onclick = () => $('dq').showModal();
+$('dq').onclose = async () => { if ($('dq').returnValue !== 'yes') return; $('dq').returnValue = ''; try { await srv.put(`${me.day}-x-${Wait.pad(me.n)}`, JSON.stringify({ token: me.token, at: Date.now() })); await loop(true); } catch (e) { $('net').hidden = false; } };
+$('again').onclick = () => { me = null; store(null); heard = 0; $('f').reset(); document.title = TITLE; loop(true); };
+addEventListener('visibilitychange', () => { if (!document.hidden && keys && !me?.end) { awake(); loop(); } });
+if (!navigator.vibrate) $('how').textContent = '소리로';
+addEventListener('hashchange', () => location.reload());
+(async () => {
+  if (!/^[a-z2-7]{16}$/.test(code)) return say('매장에 있는 QR 코드를 다시 찍어 주세요.');
+  srv = Wait.server(CFG.url, await Wait.shopOf(code), CFG.q);
+  for (;;) try { const k = await srv.one('keys'); if (!k) return say('사용할 수 없는 QR 코드입니다. 현장 직원에게 문의해 주세요.'); keys = await Wait.openKeys(k); feed = Wait.feed(srv, keys); break; } catch (e) { say('인터넷 연결을 확인하고 있습니다.'); await new Promise(r => setTimeout(r, 4000)); }
+  try { me = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (me && me.day !== Wait.today()) { me = null; store(null); }
+  // 태블릿에서 접수한 손님이 QR로 자기 번호를 폰에 옮겨 온다
+  if (/^\d{1,4}$/.test(got || '') && /^[a-z2-7]{24}$/.test(token || '')) { if (me?.token !== token) { me = { day: Wait.today(), n: +got, token }; store(me); } history.replaceState(null, '', '#' + code); }
+  heard = me?.heard || 0; awake(); loop(true);
+})();
+</script></body></html>
