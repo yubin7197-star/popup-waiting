@@ -53,7 +53,7 @@ const Wait = (() => {
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const sha = async s => [...new Uint8Array(await S.digest('SHA-256', enc.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
   const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
-  const shopOf = code => sha('dinto-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
+  const shopOf = code => sha('popup-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
   const phone = s => { const d = String(s || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; }, fmt = d => d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
 
   // 서버 없이 눌러 보는 체험판. 이 기기의 브라우저에만 저장하고, 같은 브라우저의 다른 탭과는 이어진다
@@ -141,7 +141,7 @@ const Wait = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"demo","q":"","name":""}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : '')).split('.'), OUT = 'dinto-wait-out-' + code;
+const CFG = {"url":"demo","q":"","name":""}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : '')).split('.'), OUT = 'popup-wait-out-' + code;
 let srv, keys, rec = {}, S = null, es = null, day = Wait.today(), beat = 0, tels = new Map(), sending = false, drawing = Promise.resolve(), ask = null;
 const out = () => { try { return JSON.parse(localStorage.getItem(OUT)) || {}; } catch (e) { return {}; } }, setOut = o => localStorage.setItem(OUT, JSON.stringify(o));
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(`${CFG.name ? `[${CFG.name}] ` : ''}대기번호 ${t.n}번 고객님, 지금 입장하실 차례입니다. 매장 입구로 와 주세요.`)}` : '';
@@ -177,7 +177,7 @@ const confirm2 = (t, p, y, f) => { $('dt').textContent = t; $('dp').textContent 
 $('dc').onclose = () => { if ($('dc').returnValue === 'yes') ask(); };
 $('desk').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const n = +b.dataset.n, k = b.dataset.k; if (k === 'cancel') return confirm2(`${n}번 접수를 취소할까요?`, '손님 화면에도 취소로 나옵니다.', '취소하기', () => send(k, n)); send(k, n); };
 $('gate').onclick = () => S && (S.open ? confirm2('새 접수를 중지할까요?', '이미 접수한 손님은 그대로 기다립니다.', '중지하기', () => send('close')) : send('open'));
-$('sms').onchange = () => { try { localStorage.setItem('dinto-wait-sms', $('sms').checked ? 1 : 0); } catch (e) {} draw(); };
+$('sms').onchange = () => { try { localStorage.setItem('popup-wait-sms', $('sms').checked ? 1 : 0); } catch (e) {} draw(); };
 $('add').onclick = () => { if (!keys) return; $('fa').reset(); $('er').hidden = true; $('da').showModal(); }; $('no').onclick = () => $('da').close();
 $('fa').onsubmit = async e => {
   e.preventDefault(); const raw = $('tel').value.trim(), tel = Wait.phone(raw), bad = t => { $('er').textContent = t; $('er').hidden = false; }; if (raw && !tel) return bad('휴대폰 번호를 다시 확인해 주세요.');
@@ -185,7 +185,7 @@ $('fa').onsubmit = async e => {
 };
 addEventListener('hashchange', () => location.reload());
 (async () => {
-  try { const v = localStorage.getItem('dinto-wait-sms'); $('sms').checked = v ? v === '1' : matchMedia('(pointer:coarse)').matches; } catch (e) {}
+  try { const v = localStorage.getItem('popup-wait-sms'); $('sms').checked = v ? v === '1' : matchMedia('(pointer:coarse)').matches; } catch (e) {}
   if (!/^[a-z2-7]{16}$/.test(code) || !secret) { $('say').textContent = '받은 직원용 링크를 끝까지 그대로 열어 주세요.'; return; }
   srv = Wait.server(CFG.url, await Wait.shopOf(code), CFG.q); let k;
   for (;;) try { k = await srv.one('keys'); break; } catch (e) { $('say').textContent = '인터넷 연결을 확인하고 있습니다.'; await new Promise(r => setTimeout(r, 4000)); }

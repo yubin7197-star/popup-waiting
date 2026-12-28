@@ -56,7 +56,7 @@ const Wait = (() => {
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const sha = async s => [...new Uint8Array(await S.digest('SHA-256', enc.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
   const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
-  const shopOf = code => sha('dinto-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
+  const shopOf = code => sha('popup-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
   const phone = s => { const d = String(s || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; }, fmt = d => d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
 
   // 서버 없이 눌러 보는 체험판. 이 기기의 브라우저에만 저장하고, 같은 브라우저의 다른 탭과는 이어진다
@@ -144,7 +144,7 @@ const Wait = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const TITLE = document.title, CFG = {"url":"demo","q":"","name":""}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'dinto-wait-' + code;
+const TITLE = document.title, CFG = {"url":"demo","q":"","name":""}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
 let srv, keys, feed, me = null, ac = null, heard = 0, ring = 0, timer = 0, busy = false;
 const show = id => { for (const m of ['msg', 'form', 'tk']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; show('msg'); };
 const store = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
