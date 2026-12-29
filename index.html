@@ -9,9 +9,11 @@ button,input,.btn{font:inherit;color:inherit;border-radius:3px}button,.btn{curso
 .mute{color:var(--mute);font-size:15px}.warn{color:var(--warn);font-weight:600}
 main{max-width:460px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend,label.t{font-weight:600;padding:0;margin-bottom:8px;display:block}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{position:relative}.two input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.two span{display:grid;place-items:center;height:64px;border:1px solid var(--edge);border-radius:3px;font-size:21px;font-weight:600}.two input:checked+span{border:3px solid var(--key);color:var(--key)}.two input:focus-visible+span{outline:3px solid var(--key);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{position:relative}.two input[type=radio]{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.two span{display:grid;place-items:center;height:64px;border:1px solid var(--edge);border-radius:3px;font-size:21px;font-weight:600}.two input[type=radio]:checked+span{border:3px solid var(--key);color:var(--key)}.two input:focus-visible+span{outline:3px solid var(--key);outline-offset:2px}
 input[type=tel],input[type=text],input[type=password]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
+select,input[type=number],input[type=date]{width:100%;height:48px;border:1px solid var(--edge);border-radius:3px;padding:0 12px;font:inherit;background:#fff;color:inherit}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child{text-align:left;white-space:nowrap}thead th{color:var(--mute);font-weight:600}tr.all{background:var(--soft);font-weight:700}#dg{width:min(620px,calc(100vw - 24px));padding:18px}
 .ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:22px;height:22px;flex:none;margin:2px 0;accent-color:var(--key)}
 .big{width:100%;min-height:60px;font-size:19px}
 .no{font-size:112px;line-height:1;font-weight:700;color:var(--key)}.st{font-size:22px;font-weight:700}
@@ -29,7 +31,7 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 #ad{position:relative;background:var(--key);color:#fff;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ad strong{font-size:clamp(32px,4.5vw,60px);line-height:1.2;text-align:center;padding:24px}
 #ad img,#ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;pointer-events:none}#ad .on{opacity:1}#inst.big{position:absolute;z-index:2;left:24px;right:24px;bottom:24px;width:auto;color:var(--ink)}
 #right{overflow-y:auto;padding:clamp(16px,3vh,36px) clamp(20px,3vw,48px);display:grid;align-content:center}#right>*{width:100%;max-width:520px;margin-inline:auto;display:grid;gap:clamp(8px,1.7vh,18px)}
-#right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}
+#right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}#right #pty{gap:8px}
 #num{height:clamp(46px,7vh,64px);border:1px solid var(--edge);border-radius:3px;display:grid;place-items:center;font-size:30px;font-weight:600;letter-spacing:.02em}#num.no0{color:#767676;font-weight:400}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:clamp(44px,7.2vh,68px);font-size:25px}.pad button:active{background:var(--soft)}
 #right .ck{font-size:15px;line-height:1.45}
@@ -38,11 +40,12 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 @media(orientation:portrait){#kiosk{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) auto}}
 @media(prefers-reduced-motion:reduce){#ad *{transition:none}}
 dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}dialog form{display:grid;gap:18px}
-@media(max-width:620px){.row{grid-template-columns:72px 1fr}.row .b{grid-column:1/-1}.row .b>*{flex:1}}
+thead th{white-space:nowrap}
+@media(max-width:620px){header{position:static}th,td{padding:8px 3px}thead th{font-size:13px}.row{grid-template-columns:72px 1fr}.row .b{grid-column:1/-1}.row .b>*{flex:1}}
 </style></head><body>
 <main id="msg"><h1>웨이팅</h1><p id="say">여는 중입니다.</p></main>
 <main id="form" hidden><h1>웨이팅</h1><p id="now"></p>
-<form id="f" style="display:grid;gap:24px"><fieldset><legend>입장 인원</legend><div class="two"><label><input type="radio" name="party" id="p1" value="1" required><span>1명</span></label><label><input type="radio" name="party" id="p2" value="2"><span>2명</span></label></div><p class="mute">한 번에 최대 2명까지 접수할 수 있습니다.</p></fieldset>
+<form id="f" style="display:grid;gap:24px"><fieldset><legend>입장 인원</legend><div class="two" id="pty"></div><p class="mute" id="lim"></p></fieldset>
 <div><label class="t" for="tel">휴대폰 번호</label><input type="tel" id="tel" inputmode="numeric" autocomplete="tel-national" placeholder="010-0000-0000" maxlength="16" required></div>
 <label class="ck"><input type="checkbox" id="ok" required><span>입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.</span></label>
 <p class="warn" id="er" role="alert" hidden></p><button class="key big" id="go">접수하기</button></form></main>
@@ -52,7 +55,7 @@ dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420
 <script>// 웨이팅 공통 규칙. 손님 화면, 직원 화면, 준비 스크립트가 함께 쓴다
 // 서버 기록은 한 번 쓰면 고칠 수 없다. 번호를 먼저 쓴 사람만 그 번호를 가지므로 같은 번호가 두 번 나가지 않는다
 const Wait = (() => {
-  const MAX = 2, enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle, EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, DH = { name: 'ECDH', namedCurve: 'P-256' };
+  const CAP = 10, CONF = { max: 2, eta: false, per: 5 }, enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle, EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, DH = { name: 'ECDH', namedCurve: 'P-256' };
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const sha = async s => [...new Uint8Array(await S.digest('SHA-256', enc.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
   const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
@@ -102,9 +105,18 @@ const Wait = (() => {
 
   // ---------- 기록
   const act = (k, n, at = Date.now()) => ({ id: `${today(at)}-s-${at}-${rand(6)}`, b: JSON.stringify({ k, n, at }) });
+  // 접수 설정은 날짜와 상관없이 가장 나중 것이 쓰인다
+  const setConf = (c, at = Date.now()) => ({ id: `conf-${at}-${rand(6)}`, b: JSON.stringify({ k: 'conf', at, max: c.max, eta: c.eta, per: c.per }) });
+  const okConf = c => Number.isInteger(c.max) && c.max >= 1 && c.max <= CAP && typeof c.eta === 'boolean' && c.per >= .5 && c.per <= 120;
+  const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+  // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
+  const eta = (c, teams) => c.eta && teams ? '약 ' + span(Math.ceil(teams * c.per)) : '';
+  const party = (max, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}명</span></label>`).join('');
+  // 인원 단추는 설정이 바뀔 때만 다시 그린다
+  function drawParty(el, max) { if (+el.dataset.max === max) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = max; el.innerHTML = party(max); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
   const signed = async (keys, e) => JSON.stringify({ b: e.b, sig: b64(await S.sign(SIG, keys.sign, enc.encode(e.id + '\n' + e.b))) });
-  async function join(srv, keys, { party, tel }, known = 0) {
-    if (![1, MAX].includes(party)) throw new Error('party');
+  async function join(srv, keys, { party, tel }, known = 0, max = CONF.max) {
+    if (!Number.isInteger(party) || party < 1 || party > max) throw new Error('party');
     const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel ? await seal(keys, tel) : '' });
     for (let n = known + 1; n < 10000; n++) if (await srv.put(`${day}-j-${pad(n)}`, s)) return { day, n, token, party };
     throw new Error('full');
@@ -131,35 +143,45 @@ const Wait = (() => {
 
   const good = new Map(); // 확인한 서명은 다시 계산하지 않는다
   async function fold(rec, keys, day) {
-    const T = new Map(), ev = []; let open = true;
+    const T = new Map(), ev = [], cs = []; let open = true;
+    const real = async (id, s, v) => { const c = id + s; if (!good.has(c)) good.set(c, await S.verify(SIG, keys.sig, un(v.sig), enc.encode(id + '\n' + v.b)).catch(() => false)); return good.get(c); };
     for (const [id, s] of Object.entries(rec)) try {
+      if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
       if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
-      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= MAX && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, st: 'wait', call: 0, calls: 0, done: 0 }); }
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
       else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
-      else if (/^s-\d{13}-/.test(k)) { const c = id + s; if (!good.has(c)) good.set(c, await S.verify(SIG, keys.sig, un(v.sig), enc.encode(id + '\n' + v.b)).catch(() => false)); if (good.get(c)) ev.push(JSON.parse(v.b)); }
+      else if (/^s-\d{13}-/.test(k)) { if (await real(id, s, v)) ev.push(JSON.parse(v.b)); }
     } catch (e) {}
-    ev.sort((a, b) => a.at - b.at);
+    ev.sort((a, b) => a.at - b.at); cs.sort((a, b) => a.at - b.at); const conf = { ...CONF, ...cs.at(-1) };
+    // 접수한 때의 최대 인원을 넘은 접수를 표시한다. 설정이 막 바뀐 1분은 봐준다
+    for (const t of T.values()) { const was = [CONF, ...cs].filter((c, i, a) => (c.at || 0) <= t.at && (!a[i + 1] || a[i + 1].at > t.at - 6e4)); t.over = t.party > Math.max(...was.map(c => c.max), 0); }
     for (const e of ev) {
       if (e.k === 'open' || e.k === 'close') { open = e.k === 'open'; continue; }
       const t = T.get(e.n); if (!t) continue;
       if (e.x) { if ((t.st !== 'wait' && t.st !== 'call') || typeof e.token !== 'string' || await sha(e.token) !== t.h) continue; t.by = '손님'; }
-      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.calls++; t.text = ''; } else if (e.k === 'smsok' || e.k === 'smsno') t.text = e.k; else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
+      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.first ||= e.at; t.calls++; t.text = ''; } else if (e.k === 'smsok' || e.k === 'smsno') t.text = e.k; else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
     }
     const list = [...T.values()].sort((a, b) => a.n - b.n);
-    return { open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
+    return { conf, open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
+  }
+  // 날짜별 합계. 대기자는 취소와 부재를 포함해 접수한 모두, 입장객은 직원이 입장을 누른 손님이다
+  async function stats(rec, keys) {
+    const days = [...new Set(Object.keys(rec).filter(k => /^\d{4}-\d\d-\d\d-j-/.test(k)).map(k => k.slice(0, 10)))].sort(), by = {}; for (const [k, v] of Object.entries(rec)) (by[k.slice(0, 10)] ||= {})[k] = v;
+    const out = []; for (const day of days) { const { list } = await fold(by[day], keys, day), of = (...s) => list.filter(t => s.includes(t.st)), ppl = l => l.reduce((a, t) => a + t.party, 0), c = list.filter(t => t.first); out.push({ day, team: list.length, ppl: ppl(list), inTeam: of('in').length, inPpl: ppl(of('in')), miss: of('miss').length, cancel: of('cancel').length, waits: c.length, wait: c.reduce((a, t) => a + Math.max(0, t.first - t.at), 0) }); }
+    return out;
   }
   // 손님·태블릿용 받기. 처음엔 하루치를 한 번, 그 뒤에는 새로 생긴 것만 받아 서버 사용량을 줄인다
   function feed(srv, keys) {
     let day = '', rec = {}, turn = 0;
     return async (d, all, upto) => {
-      if (all || d !== day) { rec = await srv.list(d, d + '~'); day = d; turn = 0; return fold(rec, keys, d); }
+      if (all || d !== day) { rec = Object.assign({}, ...await Promise.all([srv.list(d, d + '~'), srv.list('conf-', 'conf-~')])); day = d; turn = 0; return fold(rec, keys, d); }
       const ks = Object.keys(rec), n = Math.max(0, ...ks.map(k => +(k.match(/-j-(\d{4})$/) || [])[1] || 0)), t = Math.max(0, ...ks.map(k => +(k.match(/-s-(\d{13})-/) || [])[1] || 0).filter(x => x < Date.now() + 6e5));
       // 기기마다 시계가 조금 달라 2분 겹쳐서 받는다
-      const want = [[`${d}-s-${t ? t - 120000 : 0}`, d + '-s-~']]; if (!upto) want.push([`${d}-j-${pad(n + 1)}`, d + '-j-~']); if (turn++ % 4 === 0) want.push([d + '-x-0000', `${d}-x-${pad(upto || 9999)}`]);
+      const want = [[`${d}-s-${t ? t - 120000 : 0}`, d + '-s-~']]; if (!upto) want.push([`${d}-j-${pad(n + 1)}`, d + '-j-~']); const slow = turn++ % 4 === 0; if (!upto || slow) want.push([`conf-${Math.max(0, ...ks.map(k => +(k.match(/^conf-(\d{13})/) || [])[1] || 0)) || ''}`, 'conf-~']); if (slow) want.push([d + '-x-0000', `${d}-x-${pad(upto || 9999)}`]);
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { app, last, sms, DEMO, SECRET, MAX, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { app, last, sms, DEMO, SECRET, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
@@ -173,11 +195,12 @@ function hush() { clearInterval(ring); ring = 0; $('hush').hidden = true; heard 
 const awake = () => { if (me && document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
 const pull = all => feed(me ? me.day : Wait.today(), all, me?.n);
 function draw(s) {
-  if (!me) { const w = s.list.filter(t => t.st === 'wait').length; $('now').textContent = !s.open ? '지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.' : w ? `지금 ${w}팀이 기다리고 있습니다.` : '지금 바로 접수할 수 있습니다.'; $('f').hidden = !s.open; return show('form'); }
+  Wait.drawParty($('pty'), s.conf.max); for (const i of $('pty').querySelectorAll('input')) i.required = true; $('lim').textContent = `한 번에 최대 ${s.conf.max}명까지 접수할 수 있습니다.`;
+  if (!me) { const w = s.list.filter(t => t.st === 'wait').length; $('now').textContent = !s.open ? '지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.' : w ? `지금 ${w}팀이 기다리고 있습니다.${s.conf.eta ? ` 예상 대기 시간은 ${Wait.eta(s.conf, w)}입니다.` : ''}` : '지금 바로 접수할 수 있습니다.'; $('f').hidden = !s.open; return show('form'); }
   const t = s.get(me.n); if (!t) { me = null; store(null); return say('접수한 번호를 찾지 못했습니다. 현장 직원에게 문의해 주세요.'); } const a = s.ahead(me.n).length, end = ['in', 'miss', 'cancel'].includes(t.st);
   $('who').textContent = `대기번호, ${t.party}명`; $('no').textContent = t.n;
   $('st').textContent = { wait: a ? `앞에 ${a}팀 있습니다` : '다음 차례입니다', call: '지금 입장하실 차례입니다', in: '입장이 완료됐습니다', miss: '호출에 응답이 없어 순서가 지났습니다', cancel: '접수가 취소됐습니다' }[t.st];
-  $('more').textContent = { wait: a < 3 ? '매장 가까이에서 기다려 주세요.' : '', call: '이 화면을 직원에게 보여 주세요.', miss: '현장 직원에게 말씀해 주세요.' }[t.st] || '';
+  $('more').textContent = { wait: [a && s.conf.eta ? `예상 대기 시간 ${Wait.eta(s.conf, a)}.` : '', a < 3 ? '매장 가까이에서 기다려 주세요.' : ''].join(' ').trim(), call: '이 화면을 직원에게 보여 주세요.', miss: '현장 직원에게 말씀해 주세요.' }[t.st] || '';
   document.body.classList.toggle('call', t.st === 'call'); document.title = t.st === 'call' ? '입장하실 차례입니다' : `${t.n}번 ${t.st === 'wait' ? `앞에 ${a}팀` : ''}`;
   if (t.st === 'call' && t.call > (me.heard || 0) && t.call !== heard) { heard = t.call; $('hush').hidden = false; clearInterval(ring); let k = 0; beep(); ring = setInterval(() => ++k < 20 ? beep() : clearInterval(ring), 3000); $('hush').onclick = () => { me.heard = t.call; store(me); hush(); }; }
   if (t.st !== 'call') hush();
@@ -191,7 +214,7 @@ async function loop(all) {
 $('f').onsubmit = async e => {
   e.preventDefault(); if (busy) return; const tel = Wait.phone($('tel').value), bad = t => { $('er').textContent = t; $('er').hidden = !t; };
   if (!tel) { bad('휴대폰 번호를 다시 확인해 주세요.'); return $('tel').focus(); } bad(''); sound(); busy = true; $('go').disabled = true; $('go').textContent = '접수하고 있습니다';
-  try { const s = await pull(true); if (!s.open) return draw(s); me = await Wait.join(srv, keys, { party: +new FormData($('f')).get('party'), tel }, s.last); store(me); awake(); await loop(true); scrollTo(0, 0); }
+  try { const s = await pull(true); const party = +new FormData($('f')).get('party'); if (!s.open || party > s.conf.max) { draw(s); return s.open && bad('입장 인원을 다시 골라 주세요.'); } me = await Wait.join(srv, keys, { party, tel }, s.last, s.conf.max); store(me); awake(); await loop(true); scrollTo(0, 0); }
   catch (e) { bad('접수되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
   finally { busy = false; $('go').disabled = false; $('go').textContent = '접수하기'; }
 };
