@@ -27,7 +27,7 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 /* 태블릿 접수: 왼쪽 광고, 오른쪽 접수 */
 #kiosk{height:100dvh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 #ad{position:relative;background:var(--key);color:#fff;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ad strong{font-size:clamp(32px,4.5vw,60px);line-height:1.2;text-align:center;padding:24px}
-#ad img,#ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;pointer-events:none}#ad .on{opacity:1}
+#ad img,#ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;pointer-events:none}#ad .on{opacity:1}#inst.big{position:absolute;z-index:2;left:24px;right:24px;bottom:24px;width:auto;color:var(--ink)}
 #right{overflow-y:auto;padding:clamp(16px,3vh,36px) clamp(20px,3vw,48px);display:grid;align-content:center}#right>*{width:100%;max-width:520px;margin-inline:auto;display:grid;gap:clamp(8px,1.7vh,18px)}
 #right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}
 #num{height:clamp(46px,7vh,64px);border:1px solid var(--edge);border-radius:3px;display:grid;place-items:center;font-size:30px;font-weight:600;letter-spacing:.02em}#num.no0{color:#767676;font-weight:400}
@@ -40,7 +40,7 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}dialog form{display:grid;gap:18px}
 @media(max-width:620px){.row{grid-template-columns:72px 1fr}.row .b{grid-column:1/-1}.row .b>*{flex:1}}
 </style></head><body>
-<div id="kiosk"><div id="ad"><strong>웨이팅</strong></div><div id="right">
+<div id="kiosk"><div id="ad"><strong>웨이팅</strong><button id="inst" class="big" hidden>이 태블릿에 앱으로 설치</button></div><div id="right">
 <div id="say">여는 중입니다.</div>
 <form id="f" hidden><header><h1>웨이팅 접수</h1><span id="now"></span></header>
 <fieldset><legend>입장 인원 <span class="mute">(한 번에 최대 2명)</span></legend><div class="two"><label><input type="radio" name="party" id="p1" value="1"><span>1명</span></label><label><input type="radio" name="party" id="p2" value="2"><span>2명</span></label></div></fieldset>
@@ -2415,6 +2415,17 @@ const Wait = (() => {
     const j = await r.json(), bad = j.failedMessageList?.[0]; return !r.ok ? j.errorMessage || '오류 ' + r.status : bad ? bad.statusMessage || '거절됨' : '';
   }
 
+  // ---------- 앱 설치. 설치한 앱은 주소 뒤 코드 없이 열리므로 이 기기에서 마지막에 연 링크를 기억한다
+  const last = page => { try { return localStorage.getItem('popup-wait-last-' + page) || ''; } catch (e) { return ''; } };
+  function app(page, link, onReady) {
+    try { localStorage.setItem('popup-wait-last-' + page, link); } catch (e) {}
+    navigator.serviceWorker?.register('sw.js').catch(() => {});
+    // 아이폰은 지금 주소를 코드까지 홈 화면에 담으므로 시작 주소를 바꾸는 매니페스트를 주지 않는다
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); onReady(async () => { e.prompt(); return (await e.userChoice).outcome === 'accepted'; }); });
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: page + '.webmanifest' }));
+  }
+
   const good = new Map(); // 확인한 서명은 다시 계산하지 않는다
   async function fold(rec, keys, day) {
     const T = new Map(), ev = []; let open = true;
@@ -2445,11 +2456,11 @@ const Wait = (() => {
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { sms, DEMO, SECRET, MAX, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { app, last, sms, DEMO, SECRET, MAX, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":""}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '');
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":""}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
 let srv, keys, feed, S = null, tel = '010', busy = false, idle = 0, back = 0;
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
 const awake = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
@@ -2507,5 +2518,6 @@ num(); reload(); awake();
   if (!/^[a-z2-7]{16}$/.test(code)) return say('받은 태블릿용 링크를 끝까지 그대로 열어 주세요.'); srv = Wait.server(CFG.url, await Wait.shopOf(code), CFG.q);
   for (;;) try { const k = await srv.one('keys'); if (!k) return say('사용할 수 없는 링크입니다.'); keys = await Wait.openKeys(k); break; } catch (e) { say('인터넷 연결을 확인하고 있습니다.'); await new Promise(r => setTimeout(r, 4000)); }
   feed = Wait.feed(srv, keys); loop(true);
+  if (CFG.url !== 'demo') Wait.app('kiosk', code, ask => { $('inst').hidden = false; $('inst').onclick = async () => { await ask(); $('inst').hidden = true; }; });
 })();
 </script></body></html>
