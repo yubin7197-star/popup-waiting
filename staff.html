@@ -64,7 +64,7 @@ thead th{white-space:nowrap}
 <dialog id="dm"><form id="fm"><h2>자동 메일 설정</h2><p class="mute">외국인 손님을 호출하면 구글 계정에서 메일을 바로 보냅니다. 스크립트를 만든 구글 계정이 보내는 사람이 됩니다. 바꾸려면 그 계정으로 로그인해서 1번부터 다시 하세요. 주소까지 회신 불가로 보내는 것은 회사용 구글 계정(Workspace)만 됩니다.</p>
 <ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li><button type="button" id="mc">코드 복사</button></li><li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">구글 스크립트 새로 만들기</a>를 열고, 있던 내용을 지운 뒤 붙여넣고 저장합니다.</li><li>배포, 새 배포, 유형은 웹 앱. 실행 사용자는 나, 액세스 권한은 모든 사용자로 두고 배포합니다.</li><li>권한을 허용하고 나온 웹 앱 주소를 아래에 붙여넣습니다.</li></ol>
 <div><label class="t" for="mu">웹 앱 주소</label><input type="text" id="mu" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec"></div><div><label class="t" for="mn">보내는 사람 이름</label><input type="text" id="mn" autocomplete="off" maxlength="40" placeholder="예: 브랜드 이름 Waitlist"></div><div><label class="t" for="mt">시험 메일을 받을 주소</label><input type="email" id="mt" autocomplete="off"></div>
-<p class="warn" id="me" role="alert" hidden></p><button class="key" id="mgo">시험 메일 보내고 저장</button><button type="button" id="mx" hidden>다른 기기에 넣을 연결 주소 복사</button><div class="two"><button type="button" id="moff">자동 메일 끄기</button><button type="button" id="mno">닫기</button></div></form></dialog>
+<p class="mute">시험 메일은 손님이 받는 메일과 똑같고 번호만 0번입니다. 스팸함도 확인해 주세요.</p><p class="warn" id="me" role="alert" hidden></p><button class="key" id="mgo">시험 메일 보내고 저장</button><button type="button" id="mx" hidden>다른 기기에 넣을 연결 주소 복사</button><div class="two"><button type="button" id="moff">자동 메일 끄기</button><button type="button" id="mno">닫기</button></div></form></dialog>
 <dialog id="dc"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><div class="two"><button value="no">닫기</button><button class="key" value="yes" id="dy"></button></div></form></dialog>
 <script>// 웨이팅 공통 규칙. 손님 화면, 직원 화면, 준비 스크립트가 함께 쓴다
 // 서버 기록은 한 번 쓰면 고칠 수 없다. 번호를 먼저 쓴 사람만 그 번호를 가지므로 같은 번호가 두 번 나가지 않는다
@@ -260,7 +260,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"23dcee1a476c"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"d806901405d2"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
 let srv, keys, rec = {}, conf = {}, S = null, es = null, day = Wait.today(), beat = 0, tels = new Map(), sending = false, drawing = Promise.resolve(), ask = null;
 const out = () => { try { return JSON.parse(localStorage.getItem(OUT)) || {}; } catch (e) { return {}; } }, setOut = o => localStorage.setItem(OUT, JSON.stringify(o));
 const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, MAIL = 'popup-mail-api', mapi = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(MAIL)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set();
@@ -344,7 +344,7 @@ $('mc').onclick = () => copy(Wait.gas(mkey()), $('mc')); $('mx').onclick = () =>
 $('fm').onsubmit = async e => {
   e.preventDefault(); const bad = t => { $('me').textContent = t; $('me').hidden = false; }, [url, x = ''] = $('mu').value.trim().split('#'), [k, nm = ''] = x.split(/\.(.*)/s), a = { url, key: k || mkey(), name: $('mn').value.trim() || (() => { try { return decodeURIComponent(nm); } catch (e) { return ''; } })() }, to = Wait.email($('mt').value);
   if (!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/.test(url)) return bad('웹 앱 주소를 확인해 주세요. https://script.google.com/ 으로 시작하고 /exec 로 끝납니다.'); if (!to) return bad('시험 메일을 받을 주소를 확인해 주세요.');
-  $('mgo').disabled = true; try { const x = await Wait.mail(a, { to, subject: 'Waitlist email test', body: 'This is a test email from your waitlist.', name: a.name || 'Waitlist' }); if (x) bad('보내지 못했습니다: ' + x); else { localStorage.setItem(MAIL, JSON.stringify(a)); $('mx').hidden = $('moff').hidden = false; $('dm').close(); draw(); } } catch (x) { bad('구글에 연결하지 못했습니다. 배포할 때 액세스 권한을 모든 사용자로 했는지 확인해 주세요.'); } $('mgo').disabled = false;
+  $('mgo').disabled = true; try { const x = await Wait.mail(a, { to, ...letter(0), name: a.name || CFG.name || 'Waitlist' }); if (x) bad('보내지 못했습니다: ' + x); else { localStorage.setItem(MAIL, JSON.stringify(a)); $('mx').hidden = $('moff').hidden = false; $('dm').close(); draw(); } } catch (x) { bad('구글에 연결하지 못했습니다. 배포할 때 액세스 권한을 모든 사용자로 했는지 확인해 주세요.'); } $('mgo').disabled = false;
 };
 // ---------- 새로고침과 새 버전. 쓰는 중이 아니면 스스로 바꾼다
 let touch = Date.now(); addEventListener('pointerdown', () => { touch = Date.now(); }); const free = () => !going.size && !document.querySelector('dialog[open]') && !Object.keys(out()).length && Date.now() - touch > 60000;

@@ -2550,7 +2550,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"23dcee1a476c"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"d806901405d2"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
 let srv, keys, feed, S = null, tel = '010', mail = '', eng = 0, touch = 0, busy = false, idle = 0, back = 0;
 const L = (...t) => t[eng];
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
@@ -2570,7 +2570,7 @@ function lang(g) {
   Wait.drawLangs($('lgs'), g, n => { $('f').reset(); tel = '010'; if (!n) mail = ''; lang(n); draw(); });
   for (const [i, ...x] of [['ttl', '웨이팅 접수', 'Join the waitlist', '排队登记', '順番待ち受付'], ['lp', '입장 인원', 'Number of people', '入场人数', '入場人数'], ['ln', '휴대폰 번호', 'Email address', '电子邮箱', 'メールアドレス'], ['go', '접수하기', 'Join', '登记', '受付する'], ['dn', '대기번호', 'Your number', '您的号码', '受付番号'],
     ['lk', '입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.', 'I agree to the collection of my email address so I can be told when it is my turn. It is kept only during this event. If you do not agree, please ask our staff.', '为了通知您入场顺序，我同意收集我的电子邮箱。邮箱仅在活动期间保存。如不同意，请向现场工作人员登记。', '入場の順番をお知らせするため、メールアドレスの収集に同意します。アドレスはイベント期間中のみ保管します。同意されない場合は、スタッフにお声がけください。'],
-    ['dq', '폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.', 'Scan with your phone to see your place in line and get an alert when it is your turn.', '用手机扫码，可查看排队情况，轮到您时会收到提醒。', 'スマートフォンで読み取ると、順番の確認と呼び出しの通知ができます。']]) $(i).textContent = L(...x);
+    ['dq', '폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.', 'Scan with your phone to see your place in line and get an alert when it is your turn. Our email may go to your spam folder.', '用手机扫码，可查看排队情况，轮到您时会收到提醒。提醒邮件可能会进入垃圾邮件箱。', 'スマートフォンで読み取ると、順番の確認と呼び出しの通知ができます。お知らせメールは迷惑メールに入ることがあります。']]) $(i).textContent = L(...x);
   num();
 }
 const typed = k => k === 'Delete' ? mail.slice(0, -1) : k === 'Clear' ? '' : k[0] === '@' && k.length > 1 ? mail.split('@')[0] + k : k === '@' && mail.includes('@') ? mail : (mail + k).slice(0, 100);
