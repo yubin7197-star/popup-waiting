@@ -11,7 +11,7 @@ main{max-width:460px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend,label.t{font-weight:600;padding:0;margin-bottom:8px;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{position:relative}.two input[type=radio]{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .two span{display:grid;place-items:center;height:64px;border:1px solid var(--edge);border-radius:3px;font-size:21px;font-weight:600}.two input[type=radio]:checked+span{border:3px solid var(--key);color:var(--key)}.two input:focus-visible+span{outline:3px solid var(--key);outline-offset:2px}
-input[type=tel],input[type=text],input[type=password]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
+input[type=email],input[type=tel],input[type=text],input[type=password]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
 select,input[type=number],input[type=date]{width:100%;height:48px;border:1px solid var(--edge);border-radius:3px;padding:0 12px;font:inherit;background:#fff;color:inherit}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child{text-align:left;white-space:nowrap}thead th{color:var(--mute);font-weight:600}tr.all{background:var(--soft);font-weight:700}#dg{width:min(620px,calc(100vw - 24px));padding:18px}
 .ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:22px;height:22px;flex:none;margin:2px 0;accent-color:var(--key)}
@@ -34,10 +34,15 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 #right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}#right #pty{gap:8px}
 #num{height:clamp(46px,7vh,64px);border:1px solid var(--edge);border-radius:3px;display:grid;place-items:center;font-size:30px;font-weight:600;letter-spacing:.02em}#num.no0{color:#767676;font-weight:400}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:clamp(44px,7.2vh,68px);font-size:25px}.pad button:active{background:var(--soft)}
+#lang{border:2px solid var(--key);white-space:nowrap}#right #lang{min-height:44px;font-size:17px}#right header{align-items:center}#right header h1{line-height:1.15}#right #now{margin:0;color:var(--mute);font-size:15px;line-height:1.25}#num.em{font-size:21px;padding:2px 10px;line-height:1.15;text-align:center;letter-spacing:0}
+.kb{display:grid;gap:5px}.kr{display:flex;gap:5px}.kr button{flex:1;padding:0;min-height:clamp(38px,5.6vh,58px);font-size:20px}.kr.s button{font-size:15px;min-height:clamp(36px,4.9vh,50px);white-space:nowrap}.kr button:active{background:var(--soft)}
+.row2{display:flex;gap:12px;align-items:center}.tag{border:1px solid var(--key);color:var(--key);padding:0 6px;border-radius:3px;font-size:14px;font-weight:600}
 #right .ck{font-size:15px;line-height:1.45}
+@media(max-height:830px){#right{padding-block:10px}#right>*{gap:8px}#right .ck{font-size:14px;line-height:1.35}#right #num{min-height:48px}}
+@media(max-height:775px){#right{padding-block:6px}.kb,.kr{gap:4px}#right>*{gap:7px}}
 #done{text-align:center}#done .no{font-size:clamp(96px,17vh,150px)}#qr{width:min(230px,28vh);margin:auto}#qr svg{display:block;width:100%;height:auto}
 #set ol{margin:0;padding:0;list-style:none;max-height:38vh;overflow:auto}#set li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}#set li span{flex:1}#set input[type=number]{width:90px;height:48px;border:1px solid var(--edge);padding:0 10px}#set{width:min(560px,calc(100vw - 32px))}
-@media(orientation:portrait){#kiosk{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) auto}}
+@media(orientation:portrait){#kiosk{grid-template-columns:1fr;grid-template-rows:minmax(130px,1fr) auto}}
 @media(prefers-reduced-motion:reduce){#ad *{transition:none}}
 dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}dialog form{display:grid;gap:18px}
 thead th{white-space:nowrap}
@@ -45,13 +50,13 @@ thead th{white-space:nowrap}
 </style></head><body>
 <div id="kiosk"><div id="ad"><strong>웨이팅</strong><button id="inst" class="big" hidden>이 태블릿에 앱으로 설치</button></div><div id="right">
 <div id="say">여는 중입니다.</div>
-<form id="f" hidden><header><h1>웨이팅 접수</h1><span id="now"></span></header>
-<fieldset><legend>입장 인원 <span class="mute" id="lim"></span></legend><div class="two" id="pty"></div></fieldset>
-<div class="mute" style="margin-bottom:-6px">휴대폰 번호</div><div id="num" aria-live="polite"></div><div class="pad" id="pad"></div>
-<label class="ck"><input type="checkbox" id="ok"><span>입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.</span></label>
+<form id="f" hidden><header><div><h1 id="ttl">웨이팅 접수</h1><p id="now"></p></div><button type="button" id="lang">외국인 Foreigner</button></header>
+<fieldset><legend><span id="lp">입장 인원</span> <span class="mute" id="lim"></span></legend><div class="two" id="pty"></div></fieldset>
+<div class="mute" style="margin-bottom:-6px" id="ln">휴대폰 번호</div><div id="num" aria-live="polite"></div><div class="pad" id="pad"></div>
+<label class="ck"><input type="checkbox" id="ok"><span id="lk">입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.</span></label>
 <p class="warn" id="er" role="alert" hidden></p><button class="key big" id="go">접수하기</button></form>
-<div id="done" hidden><p class="mute">대기번호</p><p class="no" id="no"></p><p class="st" id="st"></p><div id="qr"></div><p>폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.</p><button class="big" id="home"></button></div></div></div>
-<dialog id="set"><form method="dialog" style="gap:14px"><h2>왼쪽 화면 설정</h2><p class="mute">이미지와 영상을 순서대로 돌아가며 보여 줍니다. 이 태블릿에만 저장됩니다. 영상은 소리 없이 나옵니다.</p><p id="far" class="warn" hidden>지금은 화면 꾸미기 링크에서 정한 이미지가 나오고 있습니다. 거기서 모두 빼면 아래 목록이 나옵니다.</p><ol id="ls"></ol><label class="btn key">이미지·영상 추가<input type="file" id="file" accept="image/*,video/*" multiple hidden></label><label style="display:flex;gap:12px;align-items:center">이미지 한 장을 보여 주는 시간(초) <input type="number" id="sec" min="2" max="60" inputmode="numeric"></label><p class="warn" id="se" hidden></p><button value="ok">닫기</button></form></dialog>
+<div id="done" hidden><p class="mute" id="dn">대기번호</p><p class="no" id="no"></p><p class="st" id="st"></p><div id="qr"></div><p id="dq">폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.</p><button class="big" id="home"></button></div></div></div>
+<dialog id="set"><form method="dialog" style="gap:14px"><h2>왼쪽 화면 설정</h2><p class="mute">이미지와 영상을 순서대로 돌아가며 보여 줍니다. 이 태블릿에만 저장됩니다. 영상은 소리 없이 나옵니다.</p><p id="far" class="warn" hidden>지금은 화면 꾸미기 링크에서 정한 이미지가 나오고 있습니다. 거기서 모두 빼면 아래 목록이 나옵니다.</p><ol id="ls"></ol><label class="btn key">이미지·영상 추가<input type="file" id="file" accept="image/*,video/*" multiple hidden></label><label style="display:flex;gap:12px;align-items:center">이미지 한 장을 보여 주는 시간(초) <input type="number" id="sec" min="2" max="60" inputmode="numeric"></label><p class="warn" id="se" hidden></p><div class="row2"><button type="button" id="upd">새로고침·업데이트</button><span class="mute" id="uv"></span></div><button value="ok">닫기</button></form></dialog>
 <script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2358,6 +2363,7 @@ const Wait = (() => {
   const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
   const shopOf = code => sha('popup-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
   const phone = s => { const d = String(s || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; }, fmt = d => d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+  const email = s => { const e = String(s || '').trim().toLowerCase(); return e.length <= 100 && /^[a-z0-9_+-]+(\.[a-z0-9_+-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e) ? e : ''; };
 
   const timed = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
   // 서버 없이 눌러 보는 체험판. 이 기기의 브라우저에만 저장하고, 같은 브라우저의 다른 탭과는 이어진다
@@ -2431,14 +2437,14 @@ const Wait = (() => {
   const paintLook = (look, el = document.documentElement) => { if (look) for (const [k, v] of Object.entries(tone(look.color))) el.style.setProperty(k, v); };
   const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
   // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
-  const eta = (c, teams) => c.eta && teams ? '약 ' + span(Math.ceil(teams * c.per)) : '';
-  const party = (max, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}명</span></label>`).join('');
+  const eta = (c, teams, en) => { if (!c.eta || !teams) return ''; const m = Math.ceil(teams * c.per), h = Math.floor(m / 60); return en ? `about ${[h && `${h} hr`, (m % 60 || !h) && `${m % 60} min`].filter(Boolean).join(' ')}` : '약 ' + span(m); };
+  const party = (max, en, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}${en ? '' : '명'}</span></label>`).join('');
   // 인원 단추는 설정이 바뀔 때만 다시 그린다
-  function drawParty(el, max) { if (+el.dataset.max === max) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = max; el.innerHTML = party(max); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
+  function drawParty(el, max, en = false) { const is = max + (en ? 'e' : ''); if (el.dataset.max === is) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = is; el.innerHTML = party(max, en); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
   const signed = async (keys, e) => JSON.stringify({ b: e.b, sig: b64(await S.sign(SIG, keys.sign, enc.encode(e.id + '\n' + e.b))) });
-  async function join(srv, keys, { party, tel }, known = 0, max = CONF.max) {
+  async function join(srv, keys, { party, tel, mail }, known = 0, max = CONF.max) {
     if (!Number.isInteger(party) || party < 1 || party > max) throw new Error('party');
-    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel ? await seal(keys, tel) : '' });
+    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel || mail ? await seal(keys, tel || mail) : '', ...(mail ? { f: 1 } : {}) });
     for (let n = known + 1; n < 10000; n++) if (await srv.put(`${day}-j-${pad(n)}`, s)) return { day, n, token, party };
     throw new Error('full');
   }
@@ -2449,6 +2455,31 @@ const Wait = (() => {
     const signature = [...new Uint8Array(await S.sign('HMAC', k, enc.encode(date + salt)))].map(x => x.toString(16).padStart(2, '0')).join('');
     const r = await fetch('https://api.solapi.com/messages/v4/send-many/detail', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `HMAC-SHA256 apiKey=${key}, date=${date}, salt=${salt}, signature=${signature}` }, body: JSON.stringify({ messages: [{ to, from, text }] }), signal: timed(15000) });
     const j = await r.json(), bad = j.failedMessageList?.[0]; return !r.ok ? j.errorMessage || '오류 ' + r.status : bad ? bad.statusMessage || '거절됨' : '';
+  }
+
+  // ---------- 자동 메일. 직원의 구글 계정에 붙인 작은 스크립트(웹 앱)가 보낸다. 주소와 암호는 보내는 기기에만 둔다
+  const gas = key => `const KEY = '${key}';
+
+function doPost(e) {
+  const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  try {
+    const r = JSON.parse(e.postData.contents);
+    if (r.key !== KEY) return out({ error: 'key' });
+    MailApp.sendEmail({ to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' });
+    return out({ ok: true, left: MailApp.getRemainingDailyQuota() });
+  } catch (x) { return out({ error: String(x) }); }
+}
+`;
+  async function mail({ url, key }, m) {
+    // 구글 웹 앱은 사전 확인 요청을 받지 않으므로 단순 요청(text/plain)으로 보낸다
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...m, key }), signal: timed(25000) }), j = JSON.parse(await r.text());
+    return j.ok ? '' : j.error === 'key' ? '연결 주소의 암호가 맞지 않습니다' : /too many|quota/i.test(j.error) ? '오늘 보낼 수 있는 메일 수를 넘었습니다' : String(j.error || '거절됨').slice(0, 200);
+  }
+
+  // ---------- 새 버전. 새 파일을 실제로 받을 수 있게 된 뒤에만 알린다
+  async function newer(v, page) {
+    const n = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (!n || n === v) return false;
+    return (await (await fetch(page + '.html', { cache: 'reload' })).text()).includes(`"v":"${n}"`);
   }
 
   // ---------- 앱 설치. 설치한 앱은 주소 뒤 코드 없이 열리므로 이 기기에서 마지막에 연 링크를 기억한다
@@ -2471,7 +2502,7 @@ const Wait = (() => {
       if (/^look-\d/.test(id)) { const v = JSON.parse(s), l = JSON.parse(v.b); if (lk && okLook(l) && await real(id, s, v, lk)) ls.push(l); continue; }
       if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
       if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
-      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: v.f === 1, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
       else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
       else if (/^s-\d{13}-/.test(k)) { if (await real(id, s, v)) ev.push(JSON.parse(v.b)); }
     } catch (e) {}
@@ -2490,7 +2521,7 @@ const Wait = (() => {
   // 날짜별 합계. 대기자는 취소와 부재를 포함해 접수한 모두, 입장객은 직원이 입장을 누른 손님이다
   async function stats(rec, keys) {
     const days = [...new Set(Object.keys(rec).filter(k => /^\d{4}-\d\d-\d\d-j-/.test(k)).map(k => k.slice(0, 10)))].sort(), by = {}; for (const [k, v] of Object.entries(rec)) (by[k.slice(0, 10)] ||= {})[k] = v;
-    const out = []; for (const day of days) { const { list } = await fold(by[day], keys, day), of = (...s) => list.filter(t => s.includes(t.st)), ppl = l => l.reduce((a, t) => a + t.party, 0), c = list.filter(t => t.first); out.push({ day, team: list.length, ppl: ppl(list), inTeam: of('in').length, inPpl: ppl(of('in')), miss: of('miss').length, cancel: of('cancel').length, waits: c.length, wait: c.reduce((a, t) => a + Math.max(0, t.first - t.at), 0) }); }
+    const out = []; for (const day of days) { const { list } = await fold(by[day], keys, day), of = (...s) => list.filter(t => s.includes(t.st)), ppl = l => l.reduce((a, t) => a + t.party, 0), c = list.filter(t => t.first); out.push({ day, team: list.length, ppl: ppl(list), inTeam: of('in').length, inPpl: ppl(of('in')), fTeam: list.filter(t => t.f).length, fPpl: ppl(list.filter(t => t.f)), miss: of('miss').length, cancel: of('cancel').length, waits: c.length, wait: c.reduce((a, t) => a + Math.max(0, t.first - t.at), 0) }); }
     return out;
   }
   // 손님·태블릿용 받기. 처음엔 하루치를 한 번, 그 뒤에는 새로 생긴 것만 받아 서버 사용량을 줄인다
@@ -2504,32 +2535,44 @@ const Wait = (() => {
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { email, gas, mail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
-let srv, keys, feed, S = null, tel = '010', busy = false, idle = 0, back = 0;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"2538a09e108c"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
+let srv, keys, feed, S = null, tel = '010', mail = '', eng = false, touch = 0, busy = false, idle = 0, back = 0;
+const L = (ko, en) => eng ? en : ko;
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
 const awake = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
 
 // ---------- 오른쪽: 접수
-function num() { const d = tel; $('num').textContent = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d + '-'; $('num').className = d === '010' ? 'no0' : ''; }
-function reset() { clearInterval(back); clearTimeout(idle); $('f').reset(); tel = '010'; num(); bad(''); draw(); }
-function draw() { if (S) setLook(S.look); if (busy || !$('done').hidden) return; if (!S) return; const w = S.list.filter(t => t.st === 'wait').length; $('now').textContent = w ? `지금 ${w}팀 대기${S.conf.eta ? `, 예상 ${Wait.eta(S.conf, w)}` : ''}` : '바로 접수 가능'; $('lim').textContent = `(한 번에 최대 ${S.conf.max}명)`; Wait.drawParty($('pty'), S.conf.max); if (S.open) page('f'); else say('지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.'); }
-$('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '전체 지움', 0, '지움'].map(k => `<button type="button" data-k="${k}"${typeof k === 'string' ? ' style="font-size:18px"' : ''}>${k}</button>`).join('');
-$('pad').onclick = e => { const k = e.target.dataset.k; if (!k) return; tel = k === '지움' ? tel.slice(0, -1) : k === '전체 지움' ? '010' : tel.length < 11 ? tel + k : tel; if (tel.length < 3 ) tel = '010'; num(); };
+function num() { if (eng) { $('num').textContent = mail || 'name@example.com'; $('num').className = mail ? 'em' : 'em no0'; return; } const d = tel; $('num').textContent = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d + '-'; $('num').className = d === '010' ? 'no0' : ''; }
+function reset() { clearInterval(back); clearTimeout(idle); $('f').reset(); tel = '010'; mail = ''; lang(false); num(); bad(''); draw(); }
+function draw() { if (S) setLook(S.look); if (busy || !$('done').hidden) return; if (!S) return; const w = S.list.filter(t => t.st === 'wait').length; $('now').textContent = eng ? w ? `${w} ${w > 1 ? 'teams' : 'team'} waiting now${S.conf.eta ? `, ${Wait.eta(S.conf, w, true)}` : ''}` : 'No waiting now' : w ? `지금 ${w}팀 대기${S.conf.eta ? `, 예상 ${Wait.eta(S.conf, w)}` : ''}` : '바로 접수 가능'; $('lim').textContent = L(`(한 번에 최대 ${S.conf.max}명)`, `(up to ${S.conf.max})`); Wait.drawParty($('pty'), S.conf.max, eng); if (S.open) page('f'); else say('지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.'); }
+const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, '전체 지움', 0, '지움'].map(k => `<button type="button" data-k="${k}"${typeof k === 'string' ? ' style="font-size:18px"' : ''}>${k}</button>`).join('');
+// 외국인 접수: 태블릿 자판은 앞 손님의 주소를 추천할 수 있어 화면에 있는 자판만 쓴다
+const KEYS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm._-'].map(x => [...x]).concat([['+', '@', '.com', 'Clear', 'Delete'], ['@gmail.com', '@icloud.com', '@outlook.com', '@qq.com']]).map((x, i) => `<div class="kr${i > 3 ? ' s' : ''}">${x.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`).join('');
+function lang(on) {
+  eng = on; document.documentElement.lang = L('ko', 'en'); $('pad').className = L('pad', 'kb'); $('pad').innerHTML = L(DIGITS, KEYS); bad('');
+  for (const [i, ko, en] of [['ttl', '웨이팅 접수', 'Join the waitlist'], ['lang', '외국인 Foreigner', '한국어'], ['lp', '입장 인원', 'Number of people'], ['ln', '휴대폰 번호', 'Email address'], ['go', '접수하기', 'Join'], ['dn', '대기번호', 'Your number'],
+    ['lk', '입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.', 'I agree to the collection of my email address so I can be told when it is my turn. It is kept only during this event. If you do not agree, please ask our staff.'],
+    ['dq', '폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.', 'Scan with your phone to see your place in line and get an alert when it is your turn.']]) $(i).textContent = L(ko, en);
+  num();
+}
+$('lang').onclick = () => { $('f').reset(); tel = '010'; mail = ''; lang(!eng); draw(); };
+const typed = k => k === 'Delete' ? mail.slice(0, -1) : k === 'Clear' ? '' : k[0] === '@' && k.length > 1 ? mail.split('@')[0] + k : k === '@' && mail.includes('@') ? mail : (mail + k).slice(0, 100);
+$('pad').onclick = e => { const k = e.target.dataset.k; if (!k) return; if (eng) { mail = typed(k); return num(); } tel = k === '지움' ? tel.slice(0, -1) : k === '전체 지움' ? '010' : tel.length < 11 ? tel + k : tel; if (tel.length < 3 ) tel = '010'; num(); };
 // 쓰다 만 번호가 다음 손님에게 보이지 않게 1분 동안 만지지 않으면 비운다
-addEventListener('pointerdown', () => { awake(); clearTimeout(idle); if (!$('f').hidden) idle = setTimeout(() => { if (!busy) reset(); }, 60000); });
+addEventListener('pointerdown', () => { touch = Date.now(); awake(); clearTimeout(idle); if (!$('f').hidden) idle = setTimeout(() => { if (!busy) reset(); }, 60000); });
 $('f').onsubmit = async e => {
-  e.preventDefault(); if (busy) return; const party = +new FormData($('f')).get('party'), t = Wait.phone(tel);
-  if (!party) return bad('입장 인원을 눌러 주세요.'); if (!t || tel.length < 11) return bad('휴대폰 번호를 끝까지 눌러 주세요.'); if (!$('ok').checked) return bad('번호 수집에 동의해 주세요.');
-  bad(''); busy = true; $('go').disabled = true; $('go').textContent = '접수하고 있습니다'; let me = null;
-  try { S = await feed(Wait.today(), true); if (S.open && party > S.conf.max) bad('입장 인원을 다시 골라 주세요.'); else if (S.open) me = await Wait.join(srv, keys, { party, tel: t }, S.last, S.conf.max); } catch (x) { bad('접수되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
-  busy = false; $('go').disabled = false; $('go').textContent = '접수하기'; if (!me) return S ? draw() : undefined;
+  e.preventDefault(); if (busy) return; const party = +new FormData($('f')).get('party'), t = eng ? Wait.email(mail) : Wait.phone(tel);
+  if (!party) return bad(L('입장 인원을 눌러 주세요.', 'Please choose the number of people.')); if (!t || (!eng && tel.length < 11)) return bad(L('휴대폰 번호를 끝까지 눌러 주세요.', 'Please check your email address.')); if (!$('ok').checked) return bad(L('번호 수집에 동의해 주세요.', 'Please tick the box to agree.'));
+  bad(''); busy = true; $('go').disabled = true; $('go').textContent = L('접수하고 있습니다', 'Joining'); let me = null;
+  try { S = await feed(Wait.today(), true); if (S.open && party > S.conf.max) bad(L('입장 인원을 다시 골라 주세요.', 'Please choose the number of people again.')); else if (S.open) me = await Wait.join(srv, keys, { party, [eng ? 'mail' : 'tel']: t }, S.last, S.conf.max); } catch (x) { bad(L('접수되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'That did not go through. Please try again or ask our staff.')); }
+  busy = false; $('go').disabled = false; $('go').textContent = L('접수하기', 'Join'); if (!me) return S ? draw() : undefined;
   const a = S.ahead(me.n).length, q = qrcode(0, 'M'); q.addData(new URL('index.html', location.href.split('#')[0]).href + `#${code}.${me.n}.${me.token}`); q.make();
-  $('no').textContent = me.n; $('st').textContent = a ? `앞에 ${a}팀 있습니다${S.conf.eta ? `. 예상 ${Wait.eta(S.conf, a)}` : ''}` : '다음 차례입니다'; $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); page('done');
-  let left = 30; const home = () => { $('home').textContent = `처음으로 (${left}초)`; }; home(); back = setInterval(() => { if (--left <= 0) $('home').click(); else home(); }, 1000);
+  $('no').textContent = me.n; $('st').textContent = eng ? a ? `${a} ${a > 1 ? 'teams' : 'team'} ahead of you${S.conf.eta ? `, ${Wait.eta(S.conf, a, true)}` : ''}` : 'You are next' : a ? `앞에 ${a}팀 있습니다${S.conf.eta ? `. 예상 ${Wait.eta(S.conf, a)}` : ''}` : '다음 차례입니다'; $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); page('done');
+  let left = 30; const home = () => { $('home').textContent = L(`처음으로 (${left}초)`, `Done (${left})`); }; home(); back = setInterval(() => { if (--left <= 0) $('home').click(); else home(); }, 1000);
 };
 $('home').onclick = () => { $('done').hidden = true; $('qr').innerHTML = ''; reset(); loop(); };
 let timer = 0; async function loop(all) { clearTimeout(timer); try { S = await feed(Wait.today(), all); draw(); } catch (e) { if (!S) say('인터넷 연결을 확인하고 있습니다.'); else $('now').textContent = '인터넷 연결 확인 중'; } timer = setTimeout(loop, 15000); }
@@ -2570,10 +2613,14 @@ $('file').onchange = async e => {
 };
 $('sec').onchange = e => { const v = Math.min(60, Math.max(2, +e.target.value || 6)); if (!far) sec = v; e.target.value = v; try { localStorage.setItem('wait-sec', v); } catch (x) {} };
 // 왼쪽 화면을 3초 동안 누르고 있으면 설정이 열린다
-let hold = 0; $('ad').onpointerdown = () => { hold = setTimeout(() => { $('sec').value = +localStorage.getItem('wait-sec') || 6; list(); $('set').showModal(); }, 3000); }; for (const x of ['pointerup', 'pointercancel', 'pointerleave']) $('ad').addEventListener(x, () => clearTimeout(hold)); $('ad').oncontextmenu = e => e.preventDefault();
+let hold = 0; $('ad').onpointerdown = () => { hold = setTimeout(() => { $('sec').value = +localStorage.getItem('wait-sec') || 6; list(); $('uv').textContent = CFG.v ? '버전 ' + CFG.v.slice(0, 6) : ''; $('set').showModal(); }, 3000); }; for (const x of ['pointerup', 'pointercancel', 'pointerleave']) $('ad').addEventListener(x, () => clearTimeout(hold)); $('ad').oncontextmenu = e => e.preventDefault();
 
 addEventListener('visibilitychange', () => { if (!document.hidden) { awake(); if (keys) loop(); $('ad').querySelector('video.on')?.play().catch(() => {}); } }); addEventListener('hashchange', () => location.reload());
-num(); reload(); awake();
+// ---------- 새 버전: 아무도 쓰지 않을 때 스스로 바꾼다
+const idle2 = () => !busy && !$('f').hidden && !document.querySelector('dialog[open]') && Date.now() - touch > 30000 && tel === '010' && !mail && !$('ok').checked && !$('pty').querySelector(':checked');
+setInterval(async () => { if (CFG.v && idle2() && await Wait.newer(CFG.v, 'kiosk').catch(() => false) && idle2()) location.reload(); }, CFG.tick || 180000);
+$('upd').onclick = async () => { $('uv').textContent = '확인하는 중입니다'; try { if (await Wait.newer(CFG.v, 'kiosk')) return location.reload(); await loop(true); $('uv').textContent = '최신 버전이고 이미지와 설정도 새로 받았습니다'; } catch (e) { $('uv').textContent = '인터넷 연결을 확인해 주세요'; } };
+lang(false); reload(); awake();
 (async () => {
   if (!/^[a-z2-7]{16}$/.test(code)) return say('받은 태블릿용 링크를 끝까지 그대로 열어 주세요.'); srv = Wait.server(CFG.url, await Wait.shopOf(code), CFG.q);
   for (;;) try { const k = await srv.one('keys'); if (!k) return say('사용할 수 없는 링크입니다.'); keys = await Wait.openKeys(k); break; } catch (e) { say('인터넷 연결을 확인하고 있습니다.'); await new Promise(r => setTimeout(r, 4000)); }

@@ -11,7 +11,7 @@ main{max-width:460px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend,label.t{font-weight:600;padding:0;margin-bottom:8px;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{position:relative}.two input[type=radio]{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .two span{display:grid;place-items:center;height:64px;border:1px solid var(--edge);border-radius:3px;font-size:21px;font-weight:600}.two input[type=radio]:checked+span{border:3px solid var(--key);color:var(--key)}.two input:focus-visible+span{outline:3px solid var(--key);outline-offset:2px}
-input[type=tel],input[type=text],input[type=password]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
+input[type=email],input[type=tel],input[type=text],input[type=password]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
 select,input[type=number],input[type=date]{width:100%;height:48px;border:1px solid var(--edge);border-radius:3px;padding:0 12px;font:inherit;background:#fff;color:inherit}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child{text-align:left;white-space:nowrap}thead th{color:var(--mute);font-weight:600}tr.all{background:var(--soft);font-weight:700}#dg{width:min(620px,calc(100vw - 24px));padding:18px}
 .ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:22px;height:22px;flex:none;margin:2px 0;accent-color:var(--key)}
@@ -34,26 +34,35 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 #right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}#right #pty{gap:8px}
 #num{height:clamp(46px,7vh,64px);border:1px solid var(--edge);border-radius:3px;display:grid;place-items:center;font-size:30px;font-weight:600;letter-spacing:.02em}#num.no0{color:#767676;font-weight:400}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:clamp(44px,7.2vh,68px);font-size:25px}.pad button:active{background:var(--soft)}
+#lang{border:2px solid var(--key);white-space:nowrap}#right #lang{min-height:44px;font-size:17px}#right header{align-items:center}#right header h1{line-height:1.15}#right #now{margin:0;color:var(--mute);font-size:15px;line-height:1.25}#num.em{font-size:21px;padding:2px 10px;line-height:1.15;text-align:center;letter-spacing:0}
+.kb{display:grid;gap:5px}.kr{display:flex;gap:5px}.kr button{flex:1;padding:0;min-height:clamp(38px,5.6vh,58px);font-size:20px}.kr.s button{font-size:15px;min-height:clamp(36px,4.9vh,50px);white-space:nowrap}.kr button:active{background:var(--soft)}
+.row2{display:flex;gap:12px;align-items:center}.tag{border:1px solid var(--key);color:var(--key);padding:0 6px;border-radius:3px;font-size:14px;font-weight:600}
 #right .ck{font-size:15px;line-height:1.45}
+@media(max-height:830px){#right{padding-block:10px}#right>*{gap:8px}#right .ck{font-size:14px;line-height:1.35}#right #num{min-height:48px}}
+@media(max-height:775px){#right{padding-block:6px}.kb,.kr{gap:4px}#right>*{gap:7px}}
 #done{text-align:center}#done .no{font-size:clamp(96px,17vh,150px)}#qr{width:min(230px,28vh);margin:auto}#qr svg{display:block;width:100%;height:auto}
 #set ol{margin:0;padding:0;list-style:none;max-height:38vh;overflow:auto}#set li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}#set li span{flex:1}#set input[type=number]{width:90px;height:48px;border:1px solid var(--edge);padding:0 10px}#set{width:min(560px,calc(100vw - 32px))}
-@media(orientation:portrait){#kiosk{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) auto}}
+@media(orientation:portrait){#kiosk{grid-template-columns:1fr;grid-template-rows:minmax(130px,1fr) auto}}
 @media(prefers-reduced-motion:reduce){#ad *{transition:none}}
 dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}dialog form{display:grid;gap:18px}
 thead th{white-space:nowrap}
 @media(max-width:620px){header{position:static}th,td{padding:8px 3px}thead th{font-size:13px}.row{grid-template-columns:72px 1fr}.row .b{grid-column:1/-1}.row .b>*{flex:1}}
 </style></head><body>
-<header><h1>웨이팅 관리</h1><span id="net" class="mute">연결 중</span><button id="inst" hidden>앱 설치</button><button id="stat">통계</button><button id="rule">접수 설정</button><button id="cfg">문자 설정</button><button id="add">직접 접수</button><button id="gate">접수 중지</button></header><p id="bar" hidden></p>
+<header><h1>웨이팅 관리</h1><span id="net" class="mute">연결 중</span><button id="inst" hidden>앱 설치</button><button id="stat">통계</button><button id="rule">접수 설정</button><button id="cfg">문자 설정</button><button id="mcfg">메일 설정</button><button id="ref">새로고침</button><button id="add">직접 접수</button><button id="gate">접수 중지</button></header><p id="bar" hidden></p>
 <div id="desk"><p id="say" style="padding:24px 0">여는 중입니다.</p><div id="app" hidden><div class="figs"><div><span class="mute">기다리는 중</span><b id="a"></b></div><div><span class="mute">호출 중</span><b id="b"></b></div><div><span class="mute">오늘 입장</span><b id="c"></b></div></div>
-<div class="next"><span id="nx"></span><p id="auto" hidden></p><label class="ck" id="man"><input type="checkbox" id="sms"><span>호출할 때 문자 앱도 열기 (문자를 보낼 수 있는 폰에서만)</span></label></div>
+<div class="next"><span id="nx"></span><p id="auto" hidden></p><label class="ck" id="man"><input type="checkbox" id="sms"><span>자동 발송이 꺼진 쪽은 호출할 때 문자·메일 앱 열기 (보낼 수 있는 기기에서만)</span></label></div>
 <section id="s1" hidden><h2>호출한 손님</h2><div id="l1"></div></section><section><h2>기다리는 손님</h2><div id="l2"></div></section><details><summary id="sm"></summary><div id="l3"></div></details></div></div>
-<dialog id="da"><form id="fa"><h2>직접 접수</h2><fieldset><legend>입장 인원</legend><div class="two" id="pty"></div></fieldset><div><label class="t" for="tel">휴대폰 번호 (없으면 비워 두세요)</label><input type="tel" id="tel" inputmode="numeric" autocomplete="off" maxlength="16"></div><p class="warn" id="er" role="alert" hidden></p><div class="two"><button type="button" id="no">닫기</button><button class="key" id="go">접수</button></div></form></dialog>
+<dialog id="da"><form id="fa"><h2>직접 접수</h2><fieldset><legend>입장 인원</legend><div class="two" id="pty"></div></fieldset><label class="ck"><input type="checkbox" id="fx"><span>외국인 (이메일로 접수)</span></label><div><label class="t" for="tel" id="tl">휴대폰 번호 (없으면 비워 두세요)</label><input type="tel" id="tel" inputmode="numeric" autocomplete="off" maxlength="100"></div><p class="warn" id="er" role="alert" hidden></p><div class="two"><button type="button" id="no">닫기</button><button class="key" id="go">접수</button></div></form></dialog>
 <dialog id="dw"><form id="fw"><h2>접수 설정</h2><p class="mute">저장하면 접수 태블릿과 손님 폰에 1분 안에 반영됩니다. 다음 날에도 그대로 유지됩니다.</p><div><label class="t" for="wm">한 번에 접수할 수 있는 최대 인원</label><select id="wm"></select></div>
 <label class="ck"><input type="checkbox" id="we"><span>예상 대기 시간 보여 주기</span></label><div id="wr"><label class="t" for="wp">한 팀에 걸리는 시간(분)</label><input type="number" id="wp" min="0.5" max="120" step="0.5" inputmode="decimal"><p class="mute" id="wx" style="margin-top:8px"></p></div><p class="warn" id="wo" role="alert" hidden></p><div class="two"><button type="button" id="wn">닫기</button><button class="key">저장</button></div></form></dialog>
 <dialog id="dg"><h2>대기자와 입장객 통계</h2><div class="two" style="margin:14px 0"><label>시작일<input type="date" id="g1"></label><label>종료일<input type="date" id="g2"></label></div><div id="gt"></div><p class="mute" style="margin:12px 0">대기자는 취소와 부재를 포함해 접수한 모든 손님, 입장객은 입장을 누른 손님입니다. 평균 대기는 접수부터 첫 호출까지입니다.</p><button id="gn" style="width:100%">닫기</button></dialog>
 <dialog id="ds"><form id="fs"><h2>자동 문자 설정</h2><p class="mute">호출을 누르면 솔라피로 문자를 바로 보냅니다. 열쇠는 이 기기에만 저장되므로 호출을 누를 기기마다 한 번씩 넣어 주세요.</p>
 <div><label class="t" for="sk">API Key</label><input type="text" id="sk" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label class="t" for="ss">API Secret</label><input type="password" id="ss" autocomplete="off"></div><div><label class="t" for="sf">등록한 발신번호</label><input type="tel" id="sf" autocomplete="off"></div><div><label class="t" for="st">시험 문자를 받을 번호</label><input type="tel" id="st" autocomplete="off"></div>
 <p class="warn" id="se" role="alert" hidden></p><button class="key" id="sgo">시험 문자 보내고 저장</button><div class="two"><button type="button" id="soff">자동 문자 끄기</button><button type="button" id="sno">닫기</button></div></form></dialog>
+<dialog id="dm"><form id="fm"><h2>자동 메일 설정</h2><p class="mute">외국인 손님을 호출하면 구글 계정에서 메일을 바로 보냅니다. 처음 한 번만 연결하면 됩니다.</p>
+<ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li><button type="button" id="mc">코드 복사</button></li><li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">구글 스크립트 새로 만들기</a>를 열고, 있던 내용을 지운 뒤 붙여넣고 저장합니다.</li><li>배포, 새 배포, 유형은 웹 앱. 실행 사용자는 나, 액세스 권한은 모든 사용자로 두고 배포합니다.</li><li>권한을 허용하고 나온 웹 앱 주소를 아래에 붙여넣습니다.</li></ol>
+<div><label class="t" for="mu">웹 앱 주소</label><input type="text" id="mu" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec"></div><div><label class="t" for="mt">시험 메일을 받을 주소</label><input type="email" id="mt" autocomplete="off"></div>
+<p class="warn" id="me" role="alert" hidden></p><button class="key" id="mgo">시험 메일 보내고 저장</button><button type="button" id="mx" hidden>다른 기기에 넣을 연결 주소 복사</button><div class="two"><button type="button" id="moff">자동 메일 끄기</button><button type="button" id="mno">닫기</button></div></form></dialog>
 <dialog id="dc"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><div class="two"><button value="no">닫기</button><button class="key" value="yes" id="dy"></button></div></form></dialog>
 <script>// 웨이팅 공통 규칙. 손님 화면, 직원 화면, 준비 스크립트가 함께 쓴다
 // 서버 기록은 한 번 쓰면 고칠 수 없다. 번호를 먼저 쓴 사람만 그 번호를 가지므로 같은 번호가 두 번 나가지 않는다
@@ -64,6 +73,7 @@ const Wait = (() => {
   const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
   const shopOf = code => sha('popup-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
   const phone = s => { const d = String(s || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; }, fmt = d => d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+  const email = s => { const e = String(s || '').trim().toLowerCase(); return e.length <= 100 && /^[a-z0-9_+-]+(\.[a-z0-9_+-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e) ? e : ''; };
 
   const timed = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
   // 서버 없이 눌러 보는 체험판. 이 기기의 브라우저에만 저장하고, 같은 브라우저의 다른 탭과는 이어진다
@@ -137,14 +147,14 @@ const Wait = (() => {
   const paintLook = (look, el = document.documentElement) => { if (look) for (const [k, v] of Object.entries(tone(look.color))) el.style.setProperty(k, v); };
   const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
   // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
-  const eta = (c, teams) => c.eta && teams ? '약 ' + span(Math.ceil(teams * c.per)) : '';
-  const party = (max, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}명</span></label>`).join('');
+  const eta = (c, teams, en) => { if (!c.eta || !teams) return ''; const m = Math.ceil(teams * c.per), h = Math.floor(m / 60); return en ? `about ${[h && `${h} hr`, (m % 60 || !h) && `${m % 60} min`].filter(Boolean).join(' ')}` : '약 ' + span(m); };
+  const party = (max, en, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}${en ? '' : '명'}</span></label>`).join('');
   // 인원 단추는 설정이 바뀔 때만 다시 그린다
-  function drawParty(el, max) { if (+el.dataset.max === max) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = max; el.innerHTML = party(max); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
+  function drawParty(el, max, en = false) { const is = max + (en ? 'e' : ''); if (el.dataset.max === is) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = is; el.innerHTML = party(max, en); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
   const signed = async (keys, e) => JSON.stringify({ b: e.b, sig: b64(await S.sign(SIG, keys.sign, enc.encode(e.id + '\n' + e.b))) });
-  async function join(srv, keys, { party, tel }, known = 0, max = CONF.max) {
+  async function join(srv, keys, { party, tel, mail }, known = 0, max = CONF.max) {
     if (!Number.isInteger(party) || party < 1 || party > max) throw new Error('party');
-    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel ? await seal(keys, tel) : '' });
+    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel || mail ? await seal(keys, tel || mail) : '', ...(mail ? { f: 1 } : {}) });
     for (let n = known + 1; n < 10000; n++) if (await srv.put(`${day}-j-${pad(n)}`, s)) return { day, n, token, party };
     throw new Error('full');
   }
@@ -155,6 +165,31 @@ const Wait = (() => {
     const signature = [...new Uint8Array(await S.sign('HMAC', k, enc.encode(date + salt)))].map(x => x.toString(16).padStart(2, '0')).join('');
     const r = await fetch('https://api.solapi.com/messages/v4/send-many/detail', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `HMAC-SHA256 apiKey=${key}, date=${date}, salt=${salt}, signature=${signature}` }, body: JSON.stringify({ messages: [{ to, from, text }] }), signal: timed(15000) });
     const j = await r.json(), bad = j.failedMessageList?.[0]; return !r.ok ? j.errorMessage || '오류 ' + r.status : bad ? bad.statusMessage || '거절됨' : '';
+  }
+
+  // ---------- 자동 메일. 직원의 구글 계정에 붙인 작은 스크립트(웹 앱)가 보낸다. 주소와 암호는 보내는 기기에만 둔다
+  const gas = key => `const KEY = '${key}';
+
+function doPost(e) {
+  const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  try {
+    const r = JSON.parse(e.postData.contents);
+    if (r.key !== KEY) return out({ error: 'key' });
+    MailApp.sendEmail({ to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' });
+    return out({ ok: true, left: MailApp.getRemainingDailyQuota() });
+  } catch (x) { return out({ error: String(x) }); }
+}
+`;
+  async function mail({ url, key }, m) {
+    // 구글 웹 앱은 사전 확인 요청을 받지 않으므로 단순 요청(text/plain)으로 보낸다
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...m, key }), signal: timed(25000) }), j = JSON.parse(await r.text());
+    return j.ok ? '' : j.error === 'key' ? '연결 주소의 암호가 맞지 않습니다' : /too many|quota/i.test(j.error) ? '오늘 보낼 수 있는 메일 수를 넘었습니다' : String(j.error || '거절됨').slice(0, 200);
+  }
+
+  // ---------- 새 버전. 새 파일을 실제로 받을 수 있게 된 뒤에만 알린다
+  async function newer(v, page) {
+    const n = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (!n || n === v) return false;
+    return (await (await fetch(page + '.html', { cache: 'reload' })).text()).includes(`"v":"${n}"`);
   }
 
   // ---------- 앱 설치. 설치한 앱은 주소 뒤 코드 없이 열리므로 이 기기에서 마지막에 연 링크를 기억한다
@@ -177,7 +212,7 @@ const Wait = (() => {
       if (/^look-\d/.test(id)) { const v = JSON.parse(s), l = JSON.parse(v.b); if (lk && okLook(l) && await real(id, s, v, lk)) ls.push(l); continue; }
       if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
       if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
-      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: v.f === 1, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
       else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
       else if (/^s-\d{13}-/.test(k)) { if (await real(id, s, v)) ev.push(JSON.parse(v.b)); }
     } catch (e) {}
@@ -196,7 +231,7 @@ const Wait = (() => {
   // 날짜별 합계. 대기자는 취소와 부재를 포함해 접수한 모두, 입장객은 직원이 입장을 누른 손님이다
   async function stats(rec, keys) {
     const days = [...new Set(Object.keys(rec).filter(k => /^\d{4}-\d\d-\d\d-j-/.test(k)).map(k => k.slice(0, 10)))].sort(), by = {}; for (const [k, v] of Object.entries(rec)) (by[k.slice(0, 10)] ||= {})[k] = v;
-    const out = []; for (const day of days) { const { list } = await fold(by[day], keys, day), of = (...s) => list.filter(t => s.includes(t.st)), ppl = l => l.reduce((a, t) => a + t.party, 0), c = list.filter(t => t.first); out.push({ day, team: list.length, ppl: ppl(list), inTeam: of('in').length, inPpl: ppl(of('in')), miss: of('miss').length, cancel: of('cancel').length, waits: c.length, wait: c.reduce((a, t) => a + Math.max(0, t.first - t.at), 0) }); }
+    const out = []; for (const day of days) { const { list } = await fold(by[day], keys, day), of = (...s) => list.filter(t => s.includes(t.st)), ppl = l => l.reduce((a, t) => a + t.party, 0), c = list.filter(t => t.first); out.push({ day, team: list.length, ppl: ppl(list), inTeam: of('in').length, inPpl: ppl(of('in')), fTeam: list.filter(t => t.f).length, fPpl: ppl(list.filter(t => t.f)), miss: of('miss').length, cancel: of('cancel').length, waits: c.length, wait: c.reduce((a, t) => a + Math.max(0, t.first - t.at), 0) }); }
     return out;
   }
   // 손님·태블릿용 받기. 처음엔 하루치를 한 번, 그 뒤에는 새로 생긴 것만 받아 서버 사용량을 줄인다
@@ -210,21 +245,22 @@ const Wait = (() => {
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { email, gas, mail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"2538a09e108c"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
 let srv, keys, rec = {}, conf = {}, S = null, es = null, day = Wait.today(), beat = 0, tels = new Map(), sending = false, drawing = Promise.resolve(), ask = null;
 const out = () => { try { return JSON.parse(localStorage.getItem(OUT)) || {}; } catch (e) { return {}; } }, setOut = o => localStorage.setItem(OUT, JSON.stringify(o));
-const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set();
+const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, MAIL = 'popup-mail-api', mapi = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(MAIL)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set();
 const words = n => `${CFG.name ? `[${CFG.name}] ` : ''}대기번호 ${n}번 고객님, 입장하실 차례입니다. 매장 입구로 와 주세요.`;
+const letter = n => ({ subject: `It is your turn: No. ${n}${CFG.name ? ` (${CFG.name})` : ''}`, body: `Hello,\n\nIt is now your turn to enter. Your waiting number is ${n}.\nPlease come to the entrance and show this email to our staff.\n${CFG.name ? `\n${CFG.name}\n` : ''}`, name: CFG.name || 'Waitlist' });
 // 답을 받지 못하면 다시 보내지 않는다. 이미 갔을 수 있어 직원이 보고 고른다
 async function text(t) {
-  const a = api(); if (!a || !t?.tel || going.has(t.n)) return; going.add(t.n); why.delete(t.n); let x; try { x = await Wait.sms(a, t.tel, words(t.n)); } catch (e) { x = '인터넷 문제로 보냈는지 확인하지 못했습니다'; }
+  const a = t?.mail ? mapi() : api(), to = t?.mail || t?.tel; if (!a || !to || going.has(t.n)) return; going.add(t.n); why.delete(t.n); let x; try { x = t.mail ? await Wait.mail(a, { to, ...letter(t.n) }) : await Wait.sms(a, to, words(t.n)); } catch (e) { x = '인터넷 문제로 보냈는지 확인하지 못했습니다'; }
   going.delete(t.n); if (x) why.set(t.n, x); send(x ? 'smsno' : 'smsok', t.n);
 }
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(words(t.n))}` : '';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.mail ? `mailto:${encodeURIComponent(t.mail)}?subject=${encodeURIComponent(letter(t.n).subject)}&body=${encodeURIComponent(letter(t.n).body)}` : t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(words(t.n))}` : '';
 const mins = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간 ${m % 60}분`; };
 // 누른 것은 먼저 이 기기에 적고 보낸다. 인터넷이 끊겨도 남아 있다가 이어지면 올라간다
 async function flush() {
@@ -236,11 +272,11 @@ async function record(e) { const s = await Wait.signed(keys, e); setOut({ ...out
 const draw = () => drawing = drawing.then(paint).catch(e => console.error(e));
 async function paint() {
   if (!keys) return; const wait = out(); S = await Wait.fold({ ...conf, ...rec, ...wait }, keys, day);
-  for (const t of S.list) { if (t.p && !tels.has(t.p)) tels.set(t.p, Wait.phone(await Wait.unseal(keys, t.p).catch(() => ''))); t.tel = tels.get(t.p) || ''; }
-  const by = (...k) => S.list.filter(t => k.includes(t.st)), w = by('wait'), c = by('call').sort((a, b) => a.call - b.call), d = by('in', 'miss', 'cancel').sort((a, b) => b.done - a.done), live = [...w, ...c], twice = new Set(live.map(t => t.tel).filter((x, i, a) => x && a.indexOf(x) !== i)), ppl = l => l.reduce((a, t) => a + t.party, 0), auto = !!api(), sms = !auto && $('sms').checked; $('man').hidden = auto; $('auto').hidden = !auto; $('auto').textContent = '자동 문자 켜짐: 호출하면 손님에게 문자가 바로 갑니다.';
-  const sent = t => going.has(t.n) ? ', 문자 보내는 중' : t.text === 'smsok' ? ', 문자 보냄' : t.text === 'smsno' ? `</div><div class="warn">문자 실패${why.has(t.n) ? ': ' + esc(why.get(t.n)) : ''}` : '';
-  const call = (t, txt, cls = '') => sms && t.tel ? `<a class="btn ${cls}" data-k="call" data-n="${t.n}" href="${esc(line(t))}">${txt}</a>` : `<button class="${cls}" data-k="call" data-n="${t.n}">${txt}</button>`, btn = (k, t, txt, cls = '') => `<button class="${cls}" data-k="${k}" data-n="${t.n}">${txt}</button>`;
-  const row = (t, sub, b, on) => `<div class="row ${on ? 'on' : ''}"><b>${t.n}</b><div><strong>${t.party}명</strong>${t.over && t.at < gotConf - 6e4 ? ' <span class="warn">최대 인원 초과</span>' : ''} ${t.tel ? Wait.fmt(t.tel) : t.p ? '번호 확인 안 됨' : '번호 없음'}${twice.has(t.tel) ? ' <span class="warn">같은 번호로 중복 접수</span>' : ''}<div class="mute">${sub}</div></div><div class="b">${b}</div></div>`;
+  for (const t of S.list) { if (t.p && !tels.has(t.p)) tels.set(t.p, await Wait.unseal(keys, t.p).catch(() => '')); const c = tels.get(t.p) || ''; t.tel = Wait.phone(c); t.mail = t.tel ? '' : Wait.email(c); }
+  const by = (...k) => S.list.filter(t => k.includes(t.st)), w = by('wait'), c = by('call').sort((a, b) => a.call - b.call), d = by('in', 'miss', 'cancel').sort((a, b) => b.done - a.done), live = [...w, ...c], twice = new Set(live.map(t => t.tel || t.mail).filter((x, i, a) => x && a.indexOf(x) !== i)), ppl = l => l.reduce((a, t) => a + t.party, 0), auto = !!api(), post = !!mapi(), app = t => $('sms').checked && (t.mail ? !post : t.tel && !auto); $('man').hidden = auto && post; $('auto').hidden = CFG.url === 'demo'; $('auto').className = auto ? '' : 'warn'; $('auto').textContent = `자동 문자 ${auto ? '켜짐' : '꺼짐'}, 외국인 자동 메일 ${post ? '켜짐' : '꺼짐'}.${auto && post ? ' 호출하면 바로 갑니다.' : ' 꺼진 쪽은 이 기기에서 호출해도 자동으로 가지 않습니다.'}`;
+  const kind = t => t.mail ? '메일' : '문자', sent = t => going.has(t.n) ? `, ${kind(t)} 보내는 중` : t.text === 'smsok' ? `, ${kind(t)} 보냄` : t.text === 'smsno' ? `</div><div class="warn">${kind(t)} 실패${why.has(t.n) ? ': ' + esc(why.get(t.n)) : ''}` : t.tel || t.mail ? `, 자동 ${kind(t)} 안 나감` : '';
+  const call = (t, txt, cls = '') => app(t) ? `<a class="btn ${cls}" data-k="call" data-n="${t.n}" href="${esc(line(t))}">${txt}</a>` : `<button class="${cls}" data-k="call" data-n="${t.n}">${txt}</button>`, btn = (k, t, txt, cls = '') => `<button class="${cls}" data-k="${k}" data-n="${t.n}">${txt}</button>`;
+  const row = (t, sub, b, on) => `<div class="row ${on ? 'on' : ''}"><b>${t.n}</b><div><strong>${t.party}명</strong>${t.over && t.at < gotConf - 6e4 ? ' <span class="warn">최대 인원 초과</span>' : ''} ${t.f ? '<span class="tag">외국인</span> ' : ''}${t.tel ? Wait.fmt(t.tel) : t.mail ? esc(t.mail) : t.p ? '번호 확인 안 됨' : '번호 없음'}${twice.has(t.tel || t.mail) ? ' <span class="warn">같은 연락처로 중복 접수</span>' : ''}<div class="mute">${sub}</div></div><div class="b">${b}</div></div>`;
   $('a').textContent = `${w.length}팀 ${ppl(w)}명`; $('b').textContent = `${c.length}팀`; $('c').textContent = `${by('in').length}팀 ${ppl(by('in'))}명`;
   $('nx').innerHTML = w.length ? call(w[0], `다음 손님 호출: ${w[0].n}번 ${w[0].party}명`, 'key big') : '<p class="mute">기다리는 손님이 없습니다.</p>';
   $('s1').hidden = !c.length; $('l1').innerHTML = c.map(t => row(t, `접수 ${Wait.clock(t.at)}, 호출 ${Wait.clock(t.first)}, ${mins(t.call)} 지남${t.calls > 1 ? ` (${t.calls}번 호출, 마지막 ${Wait.clock(t.call)})` : ''}${sent(t)}`, btn('in', t, '입장', 'key') + call(t, '다시 호출') + btn('miss', t, '부재'), 1)).join('');
@@ -284,15 +320,29 @@ let days = [];
 function table() {
   const a = $('g1').value, b = $('g2').value, l = days.filter(d => (!a || d.day >= a) && (!b || d.day <= b)), sum = l.reduce((x, d) => { for (const k in d) if (k !== 'day') x[k] = (x[k] || 0) + d[k]; return x; }, {}), n = x => `${x || 0}`;
   const tr = (d, name, c = '') => `<tr class="${c}"><th scope="row">${name}</th><td>${n(d.team)}팀<br>${n(d.ppl)}명</td><td>${n(d.inTeam)}팀<br>${n(d.inPpl)}명</td><td>${n(d.miss)}팀</td><td>${n(d.cancel)}팀</td><td>${d.waits ? Wait.span(Math.round(d.wait / d.waits / 6e4)) : '없음'}</td></tr>`;
-  $('gt').innerHTML = l.length ? `<table><thead><tr><th>날짜</th><th>대기자</th><th>입장객</th><th>부재</th><th>취소</th><th>평균 대기</th></tr></thead><tbody>${tr(sum, `전체 ${l.length}일`, 'all')}${l.slice().reverse().map(d => tr(d, `${+d.day.slice(5, 7)}월 ${+d.day.slice(8)}일`)).join('')}</tbody></table>` : '<p>이 기간에는 접수한 손님이 없습니다.</p>';
+  $('gt').innerHTML = l.length ? `<table><thead><tr><th>날짜</th><th>대기자</th><th>입장객</th><th>부재</th><th>취소</th><th>평균 대기</th></tr></thead><tbody>${tr(sum, `전체 ${l.length}일`, 'all')}${l.slice().reverse().map(d => tr(d, `${+d.day.slice(5, 7)}월 ${+d.day.slice(8)}일`)).join('')}</tbody></table>${sum.fTeam ? `<p style="margin-top:10px">대기자 중 외국인 ${sum.fTeam}팀 ${sum.fPpl}명</p>` : ''}` : '<p>이 기간에는 접수한 손님이 없습니다.</p>';
 }
+// ---------- 메일 설정
+const mkey = () => { let k = mapi()?.key; if (!k) try { k = localStorage.getItem('popup-mail-key'); if (!k) localStorage.setItem('popup-mail-key', k = Wait.rand(26)); } catch (e) {} return k; }, copy = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = '복사했습니다'; } catch (e) { prompt('아래 내용을 복사하세요', t); } setTimeout(() => { b.textContent = o; }, 2000); };
+$('mcfg').hidden = CFG.url === 'demo'; $('mcfg').onclick = () => { const a = mapi(); $('fm').reset(); $('me').hidden = true; $('mu').value = a?.url || ''; $('moff').hidden = $('mx').hidden = !a; $('dm').showModal(); };
+$('mc').onclick = () => copy(Wait.gas(mkey()), $('mc')); $('mx').onclick = () => { const a = mapi(); copy(`${a.url}#${a.key}`, $('mx')); }; $('mno').onclick = () => $('dm').close(); $('moff').onclick = () => { localStorage.setItem('popup-mail-key', mkey()); localStorage.removeItem(MAIL); $('dm').close(); draw(); }; $('fm').noValidate = true;
+$('fm').onsubmit = async e => {
+  e.preventDefault(); const bad = t => { $('me').textContent = t; $('me').hidden = false; }, [url, k] = $('mu').value.trim().split('#'), a = { url, key: k || mkey() }, to = Wait.email($('mt').value);
+  if (!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/.test(url)) return bad('웹 앱 주소를 확인해 주세요. https://script.google.com/ 으로 시작하고 /exec 로 끝납니다.'); if (!to) return bad('시험 메일을 받을 주소를 확인해 주세요.');
+  $('mgo').disabled = true; try { const x = await Wait.mail(a, { to, ...letter(0), subject: 'Waitlist email test', body: 'This is a test email from your waitlist.' }); if (x) bad('보내지 못했습니다: ' + x); else { localStorage.setItem(MAIL, JSON.stringify(a)); $('mx').hidden = $('moff').hidden = false; $('dm').close(); draw(); } } catch (x) { bad('구글에 연결하지 못했습니다. 배포할 때 액세스 권한을 모든 사용자로 했는지 확인해 주세요.'); } $('mgo').disabled = false;
+};
+// ---------- 새로고침과 새 버전. 쓰는 중이 아니면 스스로 바꾼다
+let touch = Date.now(); addEventListener('pointerdown', () => { touch = Date.now(); }); const free = () => !going.size && !document.querySelector('dialog[open]') && !Object.keys(out()).length && Date.now() - touch > 60000;
+setInterval(async () => { if (CFG.v && free() && await Wait.newer(CFG.v, 'staff').catch(() => false) && free()) location.reload(); }, CFG.tick || 180000);
+$('ref').onclick = async () => { const b = $('ref'); b.disabled = true; b.textContent = '받는 중'; try { if (CFG.v && !going.size && await Wait.newer(CFG.v, 'staff')) return location.reload(); listen(); b.textContent = '최신입니다'; } catch (e) { b.textContent = '연결 확인 필요'; } setTimeout(() => { b.disabled = false; b.textContent = '새로고침'; }, 1800); };
 $('stat').onclick = async () => { if (!keys) return; $('gt').textContent = '불러오는 중입니다.'; $('dg').showModal(); try { days = await Wait.stats({ ...await srv.list('2000-', '2999-'), ...rec, ...out() }, keys); if (!$('g1').value && days.length) { $('g1').value = days[0].day; } if (!$('g2').value) $('g2').value = Wait.today(); table(); } catch (e) { $('gt').textContent = '불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; } };
 $('g1').onchange = $('g2').onchange = table; $('gn').onclick = () => $('dg').close();
 $('sms').onchange = () => { try { localStorage.setItem('popup-wait-sms', $('sms').checked ? 1 : 0); } catch (e) {} draw(); };
-$('add').onclick = () => { if (!keys) return; Wait.drawParty($('pty'), S.conf.max); for (const i of $('pty').querySelectorAll('input')) i.required = true; $('fa').reset(); $('er').hidden = true; $('da').showModal(); }; $('no').onclick = () => $('da').close();
+$('add').onclick = () => { if (!keys) return; Wait.drawParty($('pty'), S.conf.max); for (const i of $('pty').querySelectorAll('input')) i.required = true; $('fa').reset(); who(); $('er').hidden = true; $('da').showModal(); }; $('no').onclick = () => $('da').close();
+const who = () => { const f = $('fx').checked; $('tl').textContent = f ? '이메일' : '휴대폰 번호 (없으면 비워 두세요)'; $('tel').type = f ? 'email' : 'tel'; $('tel').inputMode = f ? 'email' : 'numeric'; $('tel').value = ''; }; $('fx').onchange = who; $('fa').noValidate = true;
 $('fa').onsubmit = async e => {
-  e.preventDefault(); const raw = $('tel').value.trim(), tel = Wait.phone(raw), bad = t => { $('er').textContent = t; $('er').hidden = false; }; if (raw && !tel) return bad('휴대폰 번호를 다시 확인해 주세요.');
-  $('go').disabled = true; try { await Wait.join(srv, keys, { party: +new FormData($('fa')).get('party'), tel }, S.last, S.conf.max); $('da').close(); } catch (x) { bad('접수되지 않았습니다. 인터넷 연결을 확인해 주세요.'); } $('go').disabled = false;
+  e.preventDefault(); const f = $('fx').checked, raw = $('tel').value.trim(), tel = f ? '' : Wait.phone(raw), mail = f ? Wait.email(raw) : '', party = +new FormData($('fa')).get('party'), bad = t => { $('er').textContent = t; $('er').hidden = false; }; if (!party) return bad('입장 인원을 골라 주세요.'); if (f && !mail) return bad('이메일 주소를 다시 확인해 주세요.'); if (raw && !tel && !mail) return bad('휴대폰 번호를 다시 확인해 주세요.');
+  $('go').disabled = true; try { await Wait.join(srv, keys, { party, tel, mail }, S.last, S.conf.max); $('da').close(); } catch (x) { bad('접수되지 않았습니다. 인터넷 연결을 확인해 주세요.'); } $('go').disabled = false;
 };
 addEventListener('hashchange', () => location.reload());
 (async () => {
