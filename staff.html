@@ -52,7 +52,7 @@ thead th{white-space:nowrap}
 </style></head><body>
 <header><h1>웨이팅 관리</h1><span id="net" class="mute">연결 중</span><button id="inst" hidden>앱 설치</button><button id="stat">통계</button><button id="rule">접수 설정</button><button id="cfg">문자 설정</button><button id="mcfg">메일 설정</button><button id="ref">새로고침</button><button id="add">직접 접수</button><button id="gate">접수 중지</button></header><p id="bar" hidden></p>
 <div id="desk"><p id="say" style="padding:24px 0">여는 중입니다.</p><div id="app" hidden><div class="figs"><div><span class="mute">기다리는 중</span><b id="a"></b></div><div><span class="mute">호출 중</span><b id="b"></b></div><div><span class="mute">오늘 입장</span><b id="c"></b></div></div>
-<div class="next"><span id="nx"></span><p id="auto" hidden></p><label class="ck" id="man"><input type="checkbox" id="sms"><span>자동 발송이 꺼진 쪽은 호출할 때 문자·메일 앱 열기 (보낼 수 있는 기기에서만)</span></label></div>
+<div class="next"><span id="nx"></span><p id="auto" hidden></p><label class="ck" id="man"><input type="checkbox" id="sms"><span>호출할 때 이 기기의 문자 앱 열기 (문자를 보낼 수 있는 기기에서만)</span></label></div>
 <section id="s1" hidden><h2>호출한 손님</h2><div id="l1"></div></section><section><h2>기다리는 손님</h2><div id="l2"></div></section><details><summary id="sm"></summary><div id="l3"></div></details></div></div>
 <dialog id="da"><form id="fa"><h2>직접 접수</h2><fieldset><legend>입장 인원</legend><div class="two" id="pty"></div></fieldset><label class="ck"><input type="checkbox" id="fx"><span>외국인 (이메일로 접수)</span></label><div id="fd" hidden><label class="t" for="fl">안내 언어</label><select id="fl"><option value="1">영어</option><option value="2">중국어</option><option value="3">일본어</option></select></div><div><label class="t" for="tel" id="tl">휴대폰 번호 (없으면 비워 두세요)</label><input type="tel" id="tel" inputmode="numeric" autocomplete="off" maxlength="100"></div><p class="warn" id="er" role="alert" hidden></p><div class="two"><button type="button" id="no">닫기</button><button class="key" id="go">접수</button></div></form></dialog>
 <dialog id="dw"><form id="fw"><h2>접수 설정</h2><p class="mute">저장하면 접수 태블릿과 손님 폰에 1분 안에 반영됩니다. 다음 날에도 그대로 유지됩니다.</p><div><label class="t" for="wm">한 번에 접수할 수 있는 최대 인원</label><select id="wm"></select></div>
@@ -61,10 +61,10 @@ thead th{white-space:nowrap}
 <dialog id="ds"><form id="fs"><h2>자동 문자 설정</h2><p class="mute">호출을 누르면 솔라피로 문자를 바로 보냅니다. 열쇠는 이 기기에만 저장되므로 호출을 누를 기기마다 한 번씩 넣어 주세요.</p>
 <div><label class="t" for="sk">API Key</label><input type="text" id="sk" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label class="t" for="ss">API Secret</label><input type="password" id="ss" autocomplete="off"></div><div><label class="t" for="sf">등록한 발신번호</label><input type="tel" id="sf" autocomplete="off"></div><div><label class="t" for="st">시험 문자를 받을 번호</label><input type="tel" id="st" autocomplete="off"></div>
 <p class="warn" id="se" role="alert" hidden></p><button class="key" id="sgo">시험 문자 보내고 저장</button><div class="two"><button type="button" id="soff">자동 문자 끄기</button><button type="button" id="sno">닫기</button></div></form></dialog>
-<dialog id="dm"><form id="fm"><h2>자동 메일 설정</h2><p class="mute">외국인 손님을 호출하면 구글 계정에서 메일을 바로 보냅니다. 스크립트를 만든 구글 계정이 보내는 사람이 됩니다. 바꾸려면 그 계정으로 로그인해서 1번부터 다시 하세요. 주소까지 회신 불가로 보내는 것은 회사용 구글 계정(Workspace)만 됩니다.</p>
+<dialog id="dm"><form id="fm"><h2>자동 메일 설정</h2><p class="mute">외국인 손님을 호출하면 구글 계정에서 메일을 바로 보냅니다. 한 기기에서 시험하고 저장하면 모든 직원 기기에 적용됩니다. 스크립트를 만든 구글 계정이 보내는 사람이 됩니다. 바꾸려면 그 계정으로 로그인해서 1번부터 다시 하세요. 주소까지 회신 불가로 보내는 것은 회사용 구글 계정(Workspace)만 됩니다.</p>
 <ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li><button type="button" id="mc">코드 복사</button></li><li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">구글 스크립트 새로 만들기</a>를 열고, 있던 내용을 지운 뒤 붙여넣고 저장합니다.</li><li>배포, 새 배포, 유형은 웹 앱. 실행 사용자는 나, 액세스 권한은 모든 사용자로 두고 배포합니다.</li><li>권한을 허용하고 나온 웹 앱 주소를 아래에 붙여넣습니다.</li></ol>
 <div><label class="t" for="mu">웹 앱 주소</label><input type="text" id="mu" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec"></div><div><label class="t" for="mn">보내는 사람 이름</label><input type="text" id="mn" autocomplete="off" maxlength="40" placeholder="예: 브랜드 이름 Waitlist"></div><div><label class="t" for="mt">시험 메일을 받을 주소</label><input type="email" id="mt" autocomplete="off"></div>
-<p class="mute">시험 메일은 손님이 받는 메일과 똑같고 번호만 0번입니다. 스팸함도 확인해 주세요.</p><p class="warn" id="me" role="alert" hidden></p><button class="key" id="mgo">시험 메일 보내고 저장</button><button type="button" id="mx" hidden>다른 기기에 넣을 연결 주소 복사</button><div class="two"><button type="button" id="moff">자동 메일 끄기</button><button type="button" id="mno">닫기</button></div></form></dialog>
+<p class="mute">시험 메일은 손님이 받는 메일과 똑같고 번호만 0번입니다. 스팸함도 확인해 주세요.</p><p class="warn" id="me" role="alert" hidden></p><button class="key" id="mgo">시험 메일 보내고 저장</button><div class="two"><button type="button" id="moff">모든 기기에서 끄기</button><button type="button" id="mno">닫기</button></div></form></dialog>
 <dialog id="dc"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><div class="two"><button value="no">닫기</button><button class="key" value="yes" id="dy"></button></div></form></dialog>
 <script>// 웨이팅 공통 규칙. 손님 화면, 직원 화면, 준비 스크립트가 함께 쓴다
 // 서버 기록은 한 번 쓰면 고칠 수 없다. 번호를 먼저 쓴 사람만 그 번호를 가지므로 같은 번호가 두 번 나가지 않는다
@@ -176,7 +176,7 @@ const Wait = (() => {
     const j = await r.json(), bad = j.failedMessageList?.[0]; return !r.ok ? j.errorMessage || '오류 ' + r.status : bad ? bad.statusMessage || '거절됨' : '';
   }
 
-  // ---------- 자동 메일. 직원의 구글 계정에 붙인 작은 스크립트(웹 앱)가 보낸다. 주소와 암호는 보내는 기기에만 둔다
+  // ---------- 자동 메일. 직원의 구글 계정에 붙인 작은 스크립트(웹 앱)가 보낸다. 주소와 암호는 직원 링크로만 풀리게 잠가서 서버에 두고 모든 직원 기기가 함께 쓴다
   const gas = key => `const KEY = '${key}';
 
 function doPost(e) {
@@ -195,6 +195,13 @@ function doPost(e) {
     // 구글 웹 앱은 사전 확인 요청을 받지 않으므로 단순 요청(text/plain)으로 보낸다
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...m, key }), signal: timed(25000) }), j = JSON.parse(await r.text());
     return j.ok ? '' : j.error === 'key' ? '연결 주소의 암호가 맞지 않습니다' : /too many|quota/i.test(j.error) ? '오늘 보낼 수 있는 메일 수를 넘었습니다' : String(j.error || '거절됨').slice(0, 200);
+  }
+
+  // v가 null이면 모든 기기에서 끈다. auto는 예전에 한 기기에만 저장해 둔 연결을 올린 것
+  const setMail = async (keys, v, auto = false, at = Date.now()) => ({ id: `mail-${at}-${rand(6)}`, b: JSON.stringify({ k: 'mail', at, auto, s: v ? await seal(keys, JSON.stringify({ url: v.url, key: v.key, name: v.name || '' })) : '' }) });
+  async function openMail(keys, rec) {
+    for (const [id, s] of Object.entries(rec).sort((a, b) => a[0] < b[0] ? 1 : -1)) try { const v = JSON.parse(s), m = JSON.parse(v.b); if (m.k !== 'mail' || !id.startsWith(`mail-${m.at}-`) || !await S.verify(SIG, keys.sig, un(v.sig), enc.encode(id + '\n' + v.b))) continue; return { at: m.at, auto: m.auto, v: m.s ? JSON.parse(await unseal(keys, m.s)) : null }; } catch (e) {}
+    return null;
   }
 
   // ---------- 새 버전. 새 파일을 실제로 받을 수 있게 된 뒤에만 알린다
@@ -256,11 +263,11 @@ function doPost(e) {
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { LANGS, drawLangs, email, gas, mail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { LANGS, drawLangs, email, gas, mail, setMail, openMail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"d806901405d2"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"238347bc30a6"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
 let srv, keys, rec = {}, conf = {}, S = null, es = null, day = Wait.today(), beat = 0, tels = new Map(), sending = false, drawing = Promise.resolve(), ask = null;
 const out = () => { try { return JSON.parse(localStorage.getItem(OUT)) || {}; } catch (e) { return {}; } }, setOut = o => localStorage.setItem(OUT, JSON.stringify(o));
 const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, MAIL = 'popup-mail-api', mapi = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(MAIL)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set();
@@ -272,7 +279,7 @@ async function text(t) {
   const a = t?.mail ? mapi() : api(), to = t?.mail || t?.tel; if (!a || !to || going.has(t.n)) return; going.add(t.n); why.delete(t.n); let x; try { x = t.mail ? await Wait.mail(a, { to, ...letter(t.n, t.f) }) : await Wait.sms(a, to, words(t.n)); } catch (e) { x = '인터넷 문제로 보냈는지 확인하지 못했습니다'; }
   going.delete(t.n); if (x) why.set(t.n, x); send(x ? 'smsno' : 'smsok', t.n);
 }
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.mail ? `mailto:${encodeURIComponent(t.mail)}?subject=${encodeURIComponent(letter(t.n, t.f).subject)}&body=${encodeURIComponent(letter(t.n, t.f).body)}` : t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(words(t.n))}` : '';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(words(t.n))}` : '';
 const mins = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간 ${m % 60}분`; };
 // 누른 것은 먼저 이 기기에 적고 보낸다. 인터넷이 끊겨도 남아 있다가 이어지면 올라간다
 async function flush() {
@@ -285,7 +292,7 @@ const draw = () => drawing = drawing.then(paint).catch(e => console.error(e));
 async function paint() {
   if (!keys) return; const wait = out(); S = await Wait.fold({ ...conf, ...rec, ...wait }, keys, day);
   for (const t of S.list) { if (t.p && !tels.has(t.p)) tels.set(t.p, await Wait.unseal(keys, t.p).catch(() => '')); const c = tels.get(t.p) || ''; t.tel = Wait.phone(c); t.mail = t.tel ? '' : Wait.email(c); }
-  const by = (...k) => S.list.filter(t => k.includes(t.st)), w = by('wait'), c = by('call').sort((a, b) => a.call - b.call), d = by('in', 'miss', 'cancel').sort((a, b) => b.done - a.done), live = [...w, ...c], twice = new Set(live.map(t => t.tel || t.mail).filter((x, i, a) => x && a.indexOf(x) !== i)), ppl = l => l.reduce((a, t) => a + t.party, 0), auto = !!api(), post = !!mapi(), app = t => $('sms').checked && (t.mail ? !post : t.tel && !auto); $('man').hidden = auto && post; $('auto').hidden = CFG.url === 'demo'; $('auto').className = auto ? '' : 'warn'; $('auto').textContent = `자동 문자 ${auto ? '켜짐' : '꺼짐'}, 외국인 자동 메일 ${post ? '켜짐' : '꺼짐'}.${auto && post ? ' 호출하면 바로 갑니다.' : ' 꺼진 쪽은 이 기기에서 호출해도 자동으로 가지 않습니다.'}`;
+  const by = (...k) => S.list.filter(t => k.includes(t.st)), w = by('wait'), c = by('call').sort((a, b) => a.call - b.call), d = by('in', 'miss', 'cancel').sort((a, b) => b.done - a.done), live = [...w, ...c], twice = new Set(live.map(t => t.tel || t.mail).filter((x, i, a) => x && a.indexOf(x) !== i)), ppl = l => l.reduce((a, t) => a + t.party, 0), auto = !!api(), post = !!mapi(), app = t => $('sms').checked && t.tel && !auto; $('man').hidden = auto; $('auto').hidden = CFG.url === 'demo'; $('auto').className = auto ? '' : 'warn'; $('auto').textContent = `자동 문자 ${auto ? '켜짐' : '꺼짐'}, 외국인 자동 메일 ${post ? '켜짐' : '꺼짐'}.${auto && post ? ' 호출하면 바로 갑니다.' : ' 꺼진 쪽은 호출해도 자동으로 가지 않습니다.'}`;
   const kind = t => t.mail ? '메일' : '문자', sent = t => going.has(t.n) ? `, ${kind(t)} 보내는 중` : t.text === 'smsok' ? `, ${kind(t)} 보냄` : t.text === 'smsno' ? `</div><div class="warn">${kind(t)} 실패${why.has(t.n) ? ': ' + esc(why.get(t.n)) : ''}` : t.tel || t.mail ? `</div><div class="warn">${kind(t)}${t.mail ? '이' : '가'} 가지 않음: 호출한 기기에 연결 없음` : '';
   const call = (t, txt, cls = '') => app(t) ? `<a class="btn ${cls}" data-k="call" data-n="${t.n}" href="${esc(line(t))}">${txt}</a>` : `<button class="${cls}" data-k="call" data-n="${t.n}">${txt}</button>`, btn = (k, t, txt, cls = '') => `<button class="${cls}" data-k="${k}" data-n="${t.n}">${txt}</button>`;
   const row = (t, sub, b, on) => `<div class="row ${on ? 'on' : ''}"><b>${t.n}</b><div><strong>${t.party}명</strong>${t.over && t.at < gotConf - 6e4 ? ' <span class="warn">최대 인원 초과</span>' : ''} ${t.f ? `<span class="tag">외국인 ${Wait.LANGS[t.f][2]}</span> ` : ''}${t.tel ? Wait.fmt(t.tel) : t.mail ? esc(t.mail) : t.p ? '번호 확인 안 됨' : '번호 없음'}${twice.has(t.tel || t.mail) ? ' <span class="warn">같은 연락처로 중복 접수</span>' : ''}<div class="mute">${sub}</div></div><div class="b">${b}</div></div>`;
@@ -298,10 +305,19 @@ async function paint() {
   $('net').textContent = on ? '실시간 연결됨' : '연결 끊김'; $('bar').hidden = on && !n && S.open; $('bar').textContent = !on ? `인터넷 연결이 끊겼습니다.${n ? ` 보낼 기록 ${n}건은 연결되면 전송됩니다.` : ''}` : n ? `보낼 기록 ${n}건을 전송하고 있습니다.` : '새 접수를 받지 않는 중입니다.';
 }
 let gotConf = 0;
+// 메일 연결은 한 기기에서 시험하고 저장하면 모든 직원 기기가 같이 쓴다. 이 기기에는 마지막으로 받은 것을 적어 둔다
+const MAT = 'popup-mail-at-' + code;
+function keepMail(v, at) { const old = mapi()?.key; if (v) localStorage.setItem(MAIL, JSON.stringify(v)); else { if (old) localStorage.setItem('popup-mail-key', old); localStorage.removeItem(MAIL); } localStorage.setItem(MAT, at); draw(); }
+async function shareMail(v, auto = false) { const at = Math.max(Date.now(), +(localStorage.getItem(MAT) || 0) + 1), e = await Wait.setMail(keys, v, auto, at); keepMail(v, at); await record(e); }
+async function getMail() {
+  if (CFG.url === 'demo') return; const m = await Wait.openMail(keys, await srv.list('mail-', 'mail-~')), mine = +(localStorage.getItem(MAT) || 0), a = mapi();
+  if (!m) { if (a && !mine) await shareMail(a, true); } else if (m.at > mine && !(m.auto && a && !mine && m.v?.url !== a.url)) keepMail(m.v, m.at);
+}
+const pullMail = () => getMail().catch(() => {});
 // 최대 인원 초과 표시는 그 접수보다 나중에 설정을 확인한 뒤에만 한다
 const getConf = (t0 = Date.now()) => srv.list('conf-', 'conf-~').then(r => { Object.assign(conf, r); gotConf = t0; draw(); }).catch(() => {});
 function listen() {
-  getConf();
+  getConf(); pullMail();
   es?.close(); day = Wait.today(); beat = Date.now(); es = srv.stream(day, day + '~');
   const on = f => e => { beat = Date.now(); const m = JSON.parse(e.data); if (m) f(m.path, m.data); draw(); };
   es.addEventListener('put', on((p, d) => { if (p === '/') rec = d || {}; else rec[p.slice(1)] = d; })); es.addEventListener('patch', on((p, d) => Object.assign(rec, d)));
@@ -315,7 +331,7 @@ $('desk').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) retur
   send(k, n); if (k === 'call') { const t = S.get(n); text(t); unsent(t, b.tagName === 'A'); } };
 // 연결이 없는 기기에서 부르면 문자나 메일이 가지 않는다. 조용히 넘어가지 않고 종류마다 한 번 크게 알린다
 const told = new Set();
-function unsent(t, opened) { const k = t?.mail ? '메일' : t?.tel ? '문자' : ''; if (!k || opened || CFG.url === 'demo' || (t.mail ? mapi() : api()) || told.has(k)) return; told.add(k); confirm2(`${t.n}번 손님에게 ${k}${k === '메일' ? '이' : '가'} 가지 않았습니다`, `이 기기에 ${k} 연결이 없습니다. 지금은 손님을 직접 불러 주세요. 한 번 연결하면 다음부터 자동으로 갑니다.`, `${k} 연결하기`, () => $(t.mail ? 'mcfg' : 'cfg').click()); }
+function unsent(t, opened) { const k = t?.mail ? '메일' : t?.tel ? '문자' : ''; if (!k || opened || CFG.url === 'demo' || (t.mail ? mapi() : api()) || told.has(k)) return; told.add(k); confirm2(`${t.n}번 손님에게 ${k}${k === '메일' ? '이' : '가'} 가지 않았습니다`, `${t.mail ? '' : '이 기기에 '}${k} 연결이 없습니다. 지금은 손님을 직접 불러 주세요. 한 번 연결하면 다음부터 자동으로 갑니다.`, `${k} 연결하기`, () => $(t.mail ? 'mcfg' : 'cfg').click()); }
 let tap = 0;
 $('cfg').hidden = CFG.url === 'demo'; $('cfg').onclick = () => { const a = api(); $('fs').reset(); $('se').hidden = true; $('sk').value = a?.key || ''; $('sf').value = a?.from || ''; $('ss').placeholder = a ? '저장됨. 바꿀 때만 입력' : ''; $('soff').hidden = !a; $('ds').showModal(); };
 $('sno').onclick = () => $('ds').close(); $('soff').onclick = () => { localStorage.removeItem(SMS); $('ds').close(); draw(); };
@@ -339,12 +355,12 @@ function table() {
 }
 // ---------- 메일 설정
 const mkey = () => { let k = mapi()?.key; if (!k) try { k = localStorage.getItem('popup-mail-key'); if (!k) localStorage.setItem('popup-mail-key', k = Wait.rand(26)); } catch (e) {} return k; }, copy = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = '복사했습니다'; } catch (e) { prompt('아래 내용을 복사하세요', t); } setTimeout(() => { b.textContent = o; }, 2000); };
-$('mcfg').hidden = CFG.url === 'demo'; $('mcfg').onclick = () => { const a = mapi(); $('fm').reset(); $('me').hidden = true; $('mu').value = a?.url || ''; $('mn').value = a?.name || CFG.name || ''; $('moff').hidden = $('mx').hidden = !a; $('dm').showModal(); };
-$('mc').onclick = () => copy(Wait.gas(mkey()), $('mc')); $('mx').onclick = () => { const a = mapi(); copy(`${a.url}#${a.key}${a.name ? '.' + encodeURIComponent(a.name) : ''}`, $('mx')); }; $('mno').onclick = () => $('dm').close(); $('moff').onclick = () => { localStorage.setItem('popup-mail-key', mkey()); localStorage.removeItem(MAIL); $('dm').close(); draw(); }; $('fm').noValidate = true;
+$('mcfg').hidden = CFG.url === 'demo'; $('mcfg').onclick = () => { const a = mapi(); $('fm').reset(); $('me').hidden = true; $('mu').value = a?.url || ''; $('mn').value = a?.name || CFG.name || ''; $('moff').hidden = !a; $('dm').showModal(); };
+$('mc').onclick = () => copy(Wait.gas(mkey()), $('mc')); $('mno').onclick = () => $('dm').close(); $('moff').onclick = async () => { await shareMail(null); $('dm').close(); }; $('fm').noValidate = true;
 $('fm').onsubmit = async e => {
   e.preventDefault(); const bad = t => { $('me').textContent = t; $('me').hidden = false; }, [url, x = ''] = $('mu').value.trim().split('#'), [k, nm = ''] = x.split(/\.(.*)/s), a = { url, key: k || mkey(), name: $('mn').value.trim() || (() => { try { return decodeURIComponent(nm); } catch (e) { return ''; } })() }, to = Wait.email($('mt').value);
   if (!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/.test(url)) return bad('웹 앱 주소를 확인해 주세요. https://script.google.com/ 으로 시작하고 /exec 로 끝납니다.'); if (!to) return bad('시험 메일을 받을 주소를 확인해 주세요.');
-  $('mgo').disabled = true; try { const x = await Wait.mail(a, { to, ...letter(0), name: a.name || CFG.name || 'Waitlist' }); if (x) bad('보내지 못했습니다: ' + x); else { localStorage.setItem(MAIL, JSON.stringify(a)); $('mx').hidden = $('moff').hidden = false; $('dm').close(); draw(); } } catch (x) { bad('구글에 연결하지 못했습니다. 배포할 때 액세스 권한을 모든 사용자로 했는지 확인해 주세요.'); } $('mgo').disabled = false;
+  $('mgo').disabled = true; try { const x = await Wait.mail(a, { to, ...letter(0), name: a.name || CFG.name || 'Waitlist' }); if (x) bad('보내지 못했습니다: ' + x); else { await shareMail(a); $('moff').hidden = false; $('dm').close(); draw(); } } catch (x) { bad('구글에 연결하지 못했습니다. 배포할 때 액세스 권한을 모든 사용자로 했는지 확인해 주세요.'); } $('mgo').disabled = false;
 };
 // ---------- 새로고침과 새 버전. 쓰는 중이 아니면 스스로 바꾼다
 let touch = Date.now(); addEventListener('pointerdown', () => { touch = Date.now(); }); const free = () => !going.size && !document.querySelector('dialog[open]') && !Object.keys(out()).length && Date.now() - touch > 60000;
@@ -368,6 +384,6 @@ addEventListener('hashchange', () => location.reload());
   try { keys = await Wait.openKeys(k, secret); } catch (e) { $('say').textContent = '사용할 수 없는 링크입니다.'; return; }
   if (CFG.url !== 'demo') Wait.app('staff', code + '.' + secret, ask => { $('inst').hidden = false; $('inst').onclick = async () => { await ask(); $('inst').hidden = true; }; });
   $('say').hidden = true; $('app').hidden = false; listen(); addEventListener('online', listen); addEventListener('offline', draw);
-  setInterval(() => { if (es.readyState === 2 || Date.now() - beat > 75000 || day !== Wait.today()) listen(); flush(); }, 5000); setInterval(draw, 20000); setInterval(() => getConf(), 30000);
+  setInterval(() => { if (es.readyState === 2 || Date.now() - beat > 75000 || day !== Wait.today()) listen(); flush(); }, 5000); setInterval(draw, 20000); setInterval(() => { getConf(); pullMail(); }, 30000);
 })();
 </script></body></html>

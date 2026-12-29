@@ -2466,7 +2466,7 @@ const Wait = (() => {
     const j = await r.json(), bad = j.failedMessageList?.[0]; return !r.ok ? j.errorMessage || '오류 ' + r.status : bad ? bad.statusMessage || '거절됨' : '';
   }
 
-  // ---------- 자동 메일. 직원의 구글 계정에 붙인 작은 스크립트(웹 앱)가 보낸다. 주소와 암호는 보내는 기기에만 둔다
+  // ---------- 자동 메일. 직원의 구글 계정에 붙인 작은 스크립트(웹 앱)가 보낸다. 주소와 암호는 직원 링크로만 풀리게 잠가서 서버에 두고 모든 직원 기기가 함께 쓴다
   const gas = key => `const KEY = '${key}';
 
 function doPost(e) {
@@ -2485,6 +2485,13 @@ function doPost(e) {
     // 구글 웹 앱은 사전 확인 요청을 받지 않으므로 단순 요청(text/plain)으로 보낸다
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...m, key }), signal: timed(25000) }), j = JSON.parse(await r.text());
     return j.ok ? '' : j.error === 'key' ? '연결 주소의 암호가 맞지 않습니다' : /too many|quota/i.test(j.error) ? '오늘 보낼 수 있는 메일 수를 넘었습니다' : String(j.error || '거절됨').slice(0, 200);
+  }
+
+  // v가 null이면 모든 기기에서 끈다. auto는 예전에 한 기기에만 저장해 둔 연결을 올린 것
+  const setMail = async (keys, v, auto = false, at = Date.now()) => ({ id: `mail-${at}-${rand(6)}`, b: JSON.stringify({ k: 'mail', at, auto, s: v ? await seal(keys, JSON.stringify({ url: v.url, key: v.key, name: v.name || '' })) : '' }) });
+  async function openMail(keys, rec) {
+    for (const [id, s] of Object.entries(rec).sort((a, b) => a[0] < b[0] ? 1 : -1)) try { const v = JSON.parse(s), m = JSON.parse(v.b); if (m.k !== 'mail' || !id.startsWith(`mail-${m.at}-`) || !await S.verify(SIG, keys.sig, un(v.sig), enc.encode(id + '\n' + v.b))) continue; return { at: m.at, auto: m.auto, v: m.s ? JSON.parse(await unseal(keys, m.s)) : null }; } catch (e) {}
+    return null;
   }
 
   // ---------- 새 버전. 새 파일을 실제로 받을 수 있게 된 뒤에만 알린다
@@ -2546,11 +2553,11 @@ function doPost(e) {
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { LANGS, drawLangs, email, gas, mail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { LANGS, drawLangs, email, gas, mail, setMail, openMail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"d806901405d2"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"238347bc30a6"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
 let srv, keys, feed, S = null, tel = '010', mail = '', eng = 0, touch = 0, busy = false, idle = 0, back = 0;
 const L = (...t) => t[eng];
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
