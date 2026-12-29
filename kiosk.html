@@ -4,7 +4,7 @@
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,p{margin:0}h1{font-size:26px;line-height:1.3;font-weight:700}h2{font-size:19px;font-weight:700}
 button,input,.btn{font:inherit;color:inherit;border-radius:3px}button,.btn{cursor:pointer;touch-action:manipulation;min-height:48px;padding:0 16px;border:1px solid var(--edge);background:#fff;font-weight:600;text-decoration:none;display:inline-grid;place-items:center}
-.key{background:var(--key);border-color:var(--key);color:#fff}button:disabled{opacity:.45}
+.key{background:var(--btn,var(--key));border-color:var(--btnline,var(--key));color:var(--onbtn,#fff)}button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--key);outline-offset:2px}
 .mute{color:var(--mute);font-size:15px}.warn{color:var(--warn);font-weight:600}
 main{max-width:460px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
@@ -51,7 +51,7 @@ thead th{white-space:nowrap}
 <label class="ck"><input type="checkbox" id="ok"><span>입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.</span></label>
 <p class="warn" id="er" role="alert" hidden></p><button class="key big" id="go">접수하기</button></form>
 <div id="done" hidden><p class="mute">대기번호</p><p class="no" id="no"></p><p class="st" id="st"></p><div id="qr"></div><p>폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.</p><button class="big" id="home"></button></div></div></div>
-<dialog id="set"><form method="dialog" style="gap:14px"><h2>왼쪽 화면 설정</h2><p class="mute">이미지와 영상을 순서대로 돌아가며 보여 줍니다. 이 태블릿에만 저장됩니다. 영상은 소리 없이 나옵니다.</p><ol id="ls"></ol><label class="btn key">이미지·영상 추가<input type="file" id="file" accept="image/*,video/*" multiple hidden></label><label style="display:flex;gap:12px;align-items:center">이미지 한 장을 보여 주는 시간(초) <input type="number" id="sec" min="2" max="60" inputmode="numeric"></label><p class="warn" id="se" hidden></p><button value="ok">닫기</button></form></dialog>
+<dialog id="set"><form method="dialog" style="gap:14px"><h2>왼쪽 화면 설정</h2><p class="mute">이미지와 영상을 순서대로 돌아가며 보여 줍니다. 이 태블릿에만 저장됩니다. 영상은 소리 없이 나옵니다.</p><p id="far" class="warn" hidden>지금은 화면 꾸미기 링크에서 정한 이미지가 나오고 있습니다. 거기서 모두 빼면 아래 목록이 나옵니다.</p><ol id="ls"></ol><label class="btn key">이미지·영상 추가<input type="file" id="file" accept="image/*,video/*" multiple hidden></label><label style="display:flex;gap:12px;align-items:center">이미지 한 장을 보여 주는 시간(초) <input type="number" id="sec" min="2" max="60" inputmode="numeric"></label><p class="warn" id="se" hidden></p><button value="ok">닫기</button></form></dialog>
 <script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2373,11 +2373,11 @@ const Wait = (() => {
     if (url === 'demo') return demo();
     const at = (id, more = '') => `${url.replace(/\/+$/, '')}/shops/${shop}/events${id ? '/' + id : ''}.json${q || (more ? '?' : '')}${q && more ? '&' : ''}${more}`;
     const range = (a, b) => `orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(JSON.stringify(a))}&endAt=${encodeURIComponent(JSON.stringify(b))}`;
-    async function get(id, more) { const r = await fetch(at(id, more), { signal: timed(12000) }); if (!r.ok) throw new Error('server ' + r.status); return r.json(); }
+    async function get(id, more, ms = 12000) { const r = await fetch(at(id, more), { signal: timed(ms) }); if (!r.ok) throw new Error('server ' + r.status); return r.json(); }
     return {
-      one: id => get(id), list: (a, b) => get('', range(a, b)).then(x => x || {}), stream: (a, b) => new EventSource(at('', range(a, b))),
+      one: (id, ms) => get(id, '', ms), list: (a, b) => get('', range(a, b)).then(x => x || {}), stream: (a, b) => new EventSource(at('', range(a, b))),
       // true 저장됨, false 이미 다른 내용이 있음
-      async put(id, s) { const r = await fetch(at(id, 'print=silent'), { method: 'PUT', body: JSON.stringify(s), signal: timed(12000), keepalive: true }); if (r.status === 401 || r.status === 403) return false; if (!r.ok) throw new Error('server ' + r.status); return true; }
+      async put(id, s) { const r = await fetch(at(id, 'print=silent'), { method: 'PUT', body: JSON.stringify(s), signal: timed(s.length > 3e4 ? 90000 : 12000), keepalive: s.length < 3e4 }); if (r.status === 401 || r.status === 403) return false; if (!r.ok) throw new Error('server ' + r.status); return true; }
     };
   }
 
@@ -2405,6 +2405,30 @@ const Wait = (() => {
   // 접수 설정은 날짜와 상관없이 가장 나중 것이 쓰인다
   const setConf = (c, at = Date.now()) => ({ id: `conf-${at}-${rand(6)}`, b: JSON.stringify({ k: 'conf', at, max: c.max, eta: c.eta, per: c.per }) });
   const okConf = c => Number.isInteger(c.max) && c.max >= 1 && c.max <= CAP && typeof c.eta === 'boolean' && c.per >= .5 && c.per <= 120;
+  // ---------- 접수 화면 꾸미기. 이미지와 색만 바꿀 수 있는 열쇠를 따로 쓴다. 이 열쇠로는 손님 번호를 볼 수도, 호출할 수도 없다
+  const HEX = /^#[0-9a-f]{6}$/i, FILE = 9e5;
+  async function makeLook(keys, secret) {
+    const p = await S.generateKey(EC, true, ['sign', 'verify']), iv = crypto.getRandomValues(new Uint8Array(12)), b = JSON.stringify({ k: 'lookkey', pub: b64(await S.exportKey('raw', p.publicKey)), iv: b64(iv), priv: b64(await S.encrypt({ name: 'AES-GCM', iv }, await lock(secret), enc.encode(JSON.stringify(await S.exportKey('jwk', p.privateKey))))) });
+    return signed(keys, { id: 'look-key', b });
+  }
+  const openLook = async (rec, secret) => { const k = JSON.parse(JSON.parse(rec).b); return { sign: await S.importKey('jwk', JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: un(k.iv) }, await lock(secret), un(k.priv)))), EC, false, ['sign']) }; };
+  const setLook = (l, at = Date.now()) => ({ id: `look-${at}-${rand(6)}`, b: JSON.stringify({ k: 'look', at, color: l.color, sec: l.sec, fit: l.fit, media: l.media }) });
+  const okLook = l => HEX.test(l.color) && l.sec >= 2 && l.sec <= 60 && ['cover', 'contain'].includes(l.fit) && Array.isArray(l.media) && l.media.length <= 20 && l.media.every(m => /^[a-z2-7]{16}$/.test(m.id) && /^(image|video)\/[\w.+-]+$/.test(m.type) && Number.isInteger(m.n) && m.n > 0 && m.n <= 60 && /^[a-f0-9]{64}$/.test(m.sha) && typeof m.name === 'string' && m.name.length <= 200);
+  const hash = async b => [...new Uint8Array(await S.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+  // 파일은 글자로 바꿔 나눠 올린다. 내용이 바뀌지 않았는지는 서명된 설정의 sha로 확인한다
+  async function putFile(srv, blob, name, step = () => {}) {
+    const raw = await blob.arrayBuffer(), text = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(new Blob([raw])); }), id = rand(16), n = Math.ceil(text.length / FILE);
+    for (let i = 0; i < n; i++) { step(i / n); const k = `file-${id}-${pad(i)}`, s = text.slice(i * FILE, (i + 1) * FILE); let ok; try { ok = await srv.put(k, s); } catch (e) { ok = await srv.put(k, s); } if (!ok) throw new Error('denied'); }
+    return { id, type: blob.type, n, sha: await hash(raw), name: name.slice(0, 200) };
+  }
+  async function getFile(srv, m) {
+    const parts = []; for (let i = 0; i < m.n; i++) { const s = await srv.one(`file-${m.id}-${pad(i)}`, 90000); if (typeof s !== 'string') throw new Error('missing'); parts.push(s); }
+    const bin = atob(parts.join('')), u = new Uint8Array(bin.length); for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i); if (await hash(u) !== m.sha) throw new Error('sha'); return new Blob([u], { type: m.type });
+  }
+  // 버튼 글자는 배경에 맞춰 흰색이나 검은색으로, 흰 바탕의 글자·테두리는 고른 색이 너무 밝으면 검은색으로 한다
+  const lum = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+  const tone = c => { const l = lum(c), w = 1.05 / (l + .05); return { '--btn': c, '--onbtn': w >= 4.5 || w >= (l + .05) / .0588 ? '#ffffff' : '#191919', '--btnline': w < 1.6 ? '#a9a9a9' : c, '--key': w >= 4.5 ? c : '#191919' }; };
+  const paintLook = (look, el = document.documentElement) => { if (look) for (const [k, v] of Object.entries(tone(look.color))) el.style.setProperty(k, v); };
   const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
   // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
   const eta = (c, teams) => c.eta && teams ? '약 ' + span(Math.ceil(teams * c.per)) : '';
@@ -2440,9 +2464,11 @@ const Wait = (() => {
 
   const good = new Map(); // 확인한 서명은 다시 계산하지 않는다
   async function fold(rec, keys, day) {
-    const T = new Map(), ev = [], cs = []; let open = true;
-    const real = async (id, s, v) => { const c = id + s; if (!good.has(c)) good.set(c, await S.verify(SIG, keys.sig, un(v.sig), enc.encode(id + '\n' + v.b)).catch(() => false)); return good.get(c); };
+    const T = new Map(), ev = [], cs = [], ls = []; let open = true;
+    const real = async (id, s, v, key = keys.sig) => { const c = id + s; if (!good.has(c)) good.set(c, await S.verify(SIG, key, un(v.sig), enc.encode(id + '\n' + v.b)).catch(() => false)); return good.get(c); };
+    let lk = null; if (rec['look-key']) try { const s = rec['look-key'], v = JSON.parse(s); if (await real('look-key', s, v)) { const p = JSON.parse(v.b).pub; if (!good.has(p)) good.set(p, await S.importKey('raw', un(p), EC, false, ['verify'])); lk = good.get(p); } } catch (e) {}
     for (const [id, s] of Object.entries(rec)) try {
+      if (/^look-\d/.test(id)) { const v = JSON.parse(s), l = JSON.parse(v.b); if (lk && okLook(l) && await real(id, s, v, lk)) ls.push(l); continue; }
       if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
       if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
       if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
@@ -2459,7 +2485,7 @@ const Wait = (() => {
       if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.first ||= e.at; t.calls++; t.text = ''; } else if (e.k === 'smsok' || e.k === 'smsno') t.text = e.k; else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
     }
     const list = [...T.values()].sort((a, b) => a.n - b.n);
-    return { conf, open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
+    return { conf, look: ls.sort((a, b) => a.at - b.at).at(-1) || null, open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
   }
   // 날짜별 합계. 대기자는 취소와 부재를 포함해 접수한 모두, 입장객은 직원이 입장을 누른 손님이다
   async function stats(rec, keys) {
@@ -2471,18 +2497,18 @@ const Wait = (() => {
   function feed(srv, keys) {
     let day = '', rec = {}, turn = 0;
     return async (d, all, upto) => {
-      if (all || d !== day) { rec = Object.assign({}, ...await Promise.all([srv.list(d, d + '~'), srv.list('conf-', 'conf-~')])); day = d; turn = 0; return fold(rec, keys, d); }
+      if (all || d !== day) { rec = Object.assign({}, ...await Promise.all([srv.list(d, d + '~'), srv.list('conf-', 'conf-~'), srv.list('look-', 'look-~')])); day = d; turn = 0; return fold(rec, keys, d); }
       const ks = Object.keys(rec), n = Math.max(0, ...ks.map(k => +(k.match(/-j-(\d{4})$/) || [])[1] || 0)), t = Math.max(0, ...ks.map(k => +(k.match(/-s-(\d{13})-/) || [])[1] || 0).filter(x => x < Date.now() + 6e5));
       // 기기마다 시계가 조금 달라 2분 겹쳐서 받는다
-      const want = [[`${d}-s-${t ? t - 120000 : 0}`, d + '-s-~']]; if (!upto) want.push([`${d}-j-${pad(n + 1)}`, d + '-j-~']); const slow = turn++ % 4 === 0; if (!upto || slow) want.push([`conf-${Math.max(0, ...ks.map(k => +(k.match(/^conf-(\d{13})/) || [])[1] || 0)) || ''}`, 'conf-~']); if (slow) want.push([d + '-x-0000', `${d}-x-${pad(upto || 9999)}`]);
+      const want = [[`${d}-s-${t ? t - 120000 : 0}`, d + '-s-~']]; if (!upto) want.push([`${d}-j-${pad(n + 1)}`, d + '-j-~']); const slow = turn++ % 4 === 0; if (!upto || slow) want.push([`conf-${Math.max(0, ...ks.map(k => +(k.match(/^conf-(\d{13})/) || [])[1] || 0)) || ''}`, 'conf-~'], [`look-${Math.max(0, ...ks.map(k => +(k.match(/^look-(\d{13})/) || [])[1] || 0)) || ''}`, 'look-~']); if (slow) want.push([d + '-x-0000', `${d}-x-${pad(upto || 9999)}`]);
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { app, last, sms, DEMO, SECRET, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":""}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
 let srv, keys, feed, S = null, tel = '010', busy = false, idle = 0, back = 0;
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
 const awake = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
@@ -2490,7 +2516,7 @@ const awake = () => { if (document.visibilityState === 'visible') navigator.wake
 // ---------- 오른쪽: 접수
 function num() { const d = tel; $('num').textContent = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d + '-'; $('num').className = d === '010' ? 'no0' : ''; }
 function reset() { clearInterval(back); clearTimeout(idle); $('f').reset(); tel = '010'; num(); bad(''); draw(); }
-function draw() { if (busy || !$('done').hidden) return; if (!S) return; const w = S.list.filter(t => t.st === 'wait').length; $('now').textContent = w ? `지금 ${w}팀 대기${S.conf.eta ? `, 예상 ${Wait.eta(S.conf, w)}` : ''}` : '바로 접수 가능'; $('lim').textContent = `(한 번에 최대 ${S.conf.max}명)`; Wait.drawParty($('pty'), S.conf.max); if (S.open) page('f'); else say('지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.'); }
+function draw() { if (S) setLook(S.look); if (busy || !$('done').hidden) return; if (!S) return; const w = S.list.filter(t => t.st === 'wait').length; $('now').textContent = w ? `지금 ${w}팀 대기${S.conf.eta ? `, 예상 ${Wait.eta(S.conf, w)}` : ''}` : '바로 접수 가능'; $('lim').textContent = `(한 번에 최대 ${S.conf.max}명)`; Wait.drawParty($('pty'), S.conf.max); if (S.open) page('f'); else say('지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.'); }
 $('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '전체 지움', 0, '지움'].map(k => `<button type="button" data-k="${k}"${typeof k === 'string' ? ' style="font-size:18px"' : ''}>${k}</button>`).join('');
 $('pad').onclick = e => { const k = e.target.dataset.k; if (!k) return; tel = k === '지움' ? tel.slice(0, -1) : k === '전체 지움' ? '010' : tel.length < 11 ? tel + k : tel; if (tel.length < 3 ) tel = '010'; num(); };
 // 쓰다 만 번호가 다음 손님에게 보이지 않게 1분 동안 만지지 않으면 비운다
@@ -2511,34 +2537,47 @@ let timer = 0; async function loop(all) { clearTimeout(timer); try { S = await f
 // ---------- 왼쪽: 이미지와 영상. 태블릿 안(IndexedDB)에 저장해 인터넷이 느려도 끊기지 않는다
 const DB = new Promise((ok, no) => { const r = indexedDB.open('wait-media', 1); r.onupgradeneeded = () => r.result.createObjectStore('m', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const tx = async (mode, f) => { const d = await DB; return new Promise((ok, no) => { const t = d.transaction('m', mode), r = f(t.objectStore('m')); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
-let media = [], pos = -1, ticket = 0, wait = 0, sec = 6; try { sec = +localStorage.getItem('wait-sec') || 6; } catch (e) {}
+let media = [], local = [], far = null, fit = 'cover', pos = -1, ticket = 0, wait = 0, sec = 6; try { sec = +localStorage.getItem('wait-sec') || 6; } catch (e) {}
 const same = () => media.length === 1;
 function next() {
   clearTimeout(wait); const my = ++ticket, ad = $('ad'); if (!media.length) { for (const x of ad.querySelectorAll('img,video')) x.remove(); return; }
-  pos = (pos + 1) % media.length; const m = media[pos], vid = m.type.startsWith('video/'), el = document.createElement(vid ? 'video' : 'img'); let went = false;
+  pos = (pos + 1) % media.length; const m = media[pos], vid = m.type.startsWith('video/'), el = document.createElement(vid ? 'video' : 'img'); let went = false; el.style.objectFit = far ? fit : 'cover'; if (far && fit === 'contain') el.style.background = '#fff';
   const go = () => { if (my === ticket && !went) { went = true; next(); } }, on = () => { if (my !== ticket) return el.remove(); el.classList.add('on'); for (const x of ad.querySelectorAll('img,video')) if (x !== el) { setTimeout(() => { x.pause?.(); x.remove(); }, 800); } };
   // 재생할 수 없는 파일은 건너뛴다. 모두 재생할 수 없을 때 쉬지 않고 돌지 않게 잠깐 기다린다
   el.onerror = () => { el.remove(); if (my === ticket) wait = setTimeout(go, 1000); };
   if (vid) { Object.assign(el, { muted: true, playsInline: true, loop: same(), onended: go, onplaying: on }); el.setAttribute('playsinline', ''); el.setAttribute('muted', ''); } else { el.alt = ''; el.onload = () => { on(); if (!same() && my === ticket) wait = setTimeout(go, sec * 1000); }; }
   ad.append(el); el.src = m.src; if (vid) { el.play().catch(() => { if (my === ticket && el.isConnected) wait = setTimeout(go, 3000); }); }
 }
-async function reload() { for (const m of media) URL.revokeObjectURL(m.src); media = (await tx('readonly', s => s.getAll()).catch(() => []) || []).sort((a, b) => a.ord - b.ord).map(m => ({ ...m, src: URL.createObjectURL(m.blob) })); pos = -1; next(); list(); }
-function list() { const o = $('ls'); o.replaceChildren(...media.map((m, i) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = `${m.type.startsWith('video/') ? '영상' : '이미지'} · ${m.name}`; li.append(s); for (const [t, f, off] of [['위로', () => swap(i, i - 1), !i], ['빼기', () => tx('readwrite', x => x.delete(m.id)).then(reload)]]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.disabled = !!off; b.onclick = f; li.append(b); } return li; })); if (!media.length) o.textContent = '아직 없습니다. 추가하기 전에는 이름만 나옵니다.'; }
-const swap = async (i, j) => { const row = m => ({ id: m.id, ord: m.ord, name: m.name, type: m.type, blob: m.blob }), a = row(media[i]), b = row(media[j]); [a.ord, b.ord] = [b.ord, a.ord]; await tx('readwrite', s => { s.put(a); s.put(b); }); reload(); };
+async function reload() { for (const m of local) URL.revokeObjectURL(m.src); local = (await tx('readonly', s => s.getAll()).catch(() => []) || []).sort((a, b) => a.ord - b.ord).map(m => ({ ...m, src: URL.createObjectURL(m.blob) })); if (!far) { media = local; pos = -1; next(); } list(); }
+// 화면 꾸미기 링크에서 정한 색과 이미지. 받은 파일은 태블릿에 보관하고, 다 받은 뒤에 한 번에 바꾼다
+const LK = 'popup-wait-look-' + code; let lookAt = 0, looking = false;
+const LDB = new Promise((ok, no) => { const r = indexedDB.open('wait-look', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); LDB.catch(() => {});
+const ltx = async (mode, f) => { const d = await LDB; return new Promise((ok, no) => { const t = d.transaction('f', mode), r = f(t.objectStore('f')); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
+async function setLook(l) {
+  if (!l || l.at === lookAt || looking) return; looking = true; Wait.paintLook(l);
+  try {
+    const got = []; for (const m of l.media) { let blob = (await ltx('readonly', s => s.get(m.id)).catch(() => null))?.blob; if (!blob) { blob = await Wait.getFile(srv, m); await ltx('readwrite', s => s.put({ id: m.id, blob })).catch(() => {}); } got.push({ ...m, src: URL.createObjectURL(blob) }); }
+    const old = far; far = got.length ? got : null; fit = l.fit; sec = far ? l.sec : +localStorage.getItem('wait-sec') || 6; media = far || local; pos = -1; next(); $('far').hidden = !far; lookAt = l.at; setTimeout(() => old?.forEach(m => URL.revokeObjectURL(m.src)), 5000);
+    try { localStorage.setItem(LK, JSON.stringify(l)); } catch (e) {} const keep = new Set(l.media.map(m => m.id)); ltx('readwrite', s => { const r = s.getAllKeys(); r.onsuccess = () => { for (const k of r.result) if (!keep.has(k)) s.delete(k); }; }).catch(() => {});
+  } catch (e) {} finally { looking = false; }
+}
+function list() { const o = $('ls'); o.replaceChildren(...local.map((m, i) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = `${m.type.startsWith('video/') ? '영상' : '이미지'} · ${m.name}`; li.append(s); for (const [t, f, off] of [['위로', () => swap(i, i - 1), !i], ['빼기', () => tx('readwrite', x => x.delete(m.id)).then(reload)]]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.disabled = !!off; b.onclick = f; li.append(b); } return li; })); if (!local.length) o.textContent = '아직 없습니다. 추가하기 전에는 이름만 나옵니다.'; }
+const swap = async (i, j) => { const row = m => ({ id: m.id, ord: m.ord, name: m.name, type: m.type, blob: m.blob }), a = row(local[i]), b = row(local[j]); [a.ord, b.ord] = [b.ord, a.ord]; await tx('readwrite', s => { s.put(a); s.put(b); }); reload(); };
 $('file').onchange = async e => {
-  const fs = [...e.target.files]; e.target.value = ''; $('se').hidden = true; let ord = Math.max(0, ...media.map(m => m.ord));
+  const fs = [...e.target.files]; e.target.value = ''; $('se').hidden = true; let ord = Math.max(0, ...local.map(m => m.ord));
   try { navigator.storage?.persist?.(); for (const f of fs) if (/^(image|video)\//.test(f.type)) { const it = { id: Wait.rand(12), ord: ++ord, name: f.name, type: f.type, blob: new Blob([await f.arrayBuffer()], { type: f.type }) }; await tx('readwrite', s => s.put(it)); } }
   catch (x) { $('se').textContent = '저장하지 못했습니다. 파일이 너무 크거나 태블릿 저장 공간이 부족합니다.'; $('se').hidden = false; } reload();
 };
-$('sec').onchange = e => { sec = Math.min(60, Math.max(2, +e.target.value || 6)); e.target.value = sec; try { localStorage.setItem('wait-sec', sec); } catch (x) {} };
+$('sec').onchange = e => { const v = Math.min(60, Math.max(2, +e.target.value || 6)); if (!far) sec = v; e.target.value = v; try { localStorage.setItem('wait-sec', v); } catch (x) {} };
 // 왼쪽 화면을 3초 동안 누르고 있으면 설정이 열린다
-let hold = 0; $('ad').onpointerdown = () => { hold = setTimeout(() => { $('sec').value = sec; list(); $('set').showModal(); }, 3000); }; for (const x of ['pointerup', 'pointercancel', 'pointerleave']) $('ad').addEventListener(x, () => clearTimeout(hold)); $('ad').oncontextmenu = e => e.preventDefault();
+let hold = 0; $('ad').onpointerdown = () => { hold = setTimeout(() => { $('sec').value = +localStorage.getItem('wait-sec') || 6; list(); $('set').showModal(); }, 3000); }; for (const x of ['pointerup', 'pointercancel', 'pointerleave']) $('ad').addEventListener(x, () => clearTimeout(hold)); $('ad').oncontextmenu = e => e.preventDefault();
 
 addEventListener('visibilitychange', () => { if (!document.hidden) { awake(); if (keys) loop(); $('ad').querySelector('video.on')?.play().catch(() => {}); } }); addEventListener('hashchange', () => location.reload());
 num(); reload(); awake();
 (async () => {
   if (!/^[a-z2-7]{16}$/.test(code)) return say('받은 태블릿용 링크를 끝까지 그대로 열어 주세요.'); srv = Wait.server(CFG.url, await Wait.shopOf(code), CFG.q);
   for (;;) try { const k = await srv.one('keys'); if (!k) return say('사용할 수 없는 링크입니다.'); keys = await Wait.openKeys(k); break; } catch (e) { say('인터넷 연결을 확인하고 있습니다.'); await new Promise(r => setTimeout(r, 4000)); }
+  try { await setLook(JSON.parse(localStorage.getItem(LK))); } catch (e) {}
   feed = Wait.feed(srv, keys); loop(true);
   if (CFG.url !== 'demo') Wait.app('kiosk', code, ask => { $('inst').hidden = false; $('inst').onclick = async () => { await ask(); $('inst').hidden = true; }; });
 })();

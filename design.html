@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>접수 화면 꾸미기</title><style>:root{color-scheme:only light;--ink:#191919;--mute:#4f4f4f;--line:#d2d2d2;--edge:#a9a9a9;--soft:#f2f2f2;--key:#1f2937;--sel:#fff3bf;--warn:#c02a00}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p{margin:0}h1{font-size:26px;line-height:1.3;font-weight:700}h2{font-size:19px;font-weight:700}
+button,input,.btn{font:inherit;color:inherit;border-radius:3px}button,.btn{cursor:pointer;touch-action:manipulation;min-height:48px;padding:0 16px;border:1px solid var(--edge);background:#fff;font-weight:600;text-decoration:none;display:inline-grid;place-items:center}
+.key{background:var(--btn,var(--key));border-color:var(--btnline,var(--key));color:var(--onbtn,#fff)}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.mute{color:var(--mute);font-size:15px}.warn{color:var(--warn);font-weight:600}
+main{max-width:460px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend,label.t{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{position:relative}.two input[type=radio]{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.two span{display:grid;place-items:center;height:64px;border:1px solid var(--edge);border-radius:3px;font-size:21px;font-weight:600}.two input[type=radio]:checked+span{border:3px solid var(--key);color:var(--key)}.two input:focus-visible+span{outline:3px solid var(--key);outline-offset:2px}
+input[type=tel],input[type=text],input[type=password]{width:100%;height:56px;border:1px solid var(--edge);padding:0 14px;font-size:21px}
+select,input[type=number],input[type=date]{width:100%;height:48px;border:1px solid var(--edge);border-radius:3px;padding:0 12px;font:inherit;background:#fff;color:inherit}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child{text-align:left;white-space:nowrap}thead th{color:var(--mute);font-weight:600}tr.all{background:var(--soft);font-weight:700}#dg{width:min(620px,calc(100vw - 24px));padding:18px}
+.ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:22px;height:22px;flex:none;margin:2px 0;accent-color:var(--key)}
+.big{width:100%;min-height:60px;font-size:19px}
+.no{font-size:112px;line-height:1;font-weight:700;color:var(--key)}.st{font-size:22px;font-weight:700}
+#tk{text-align:center}#tk .foot{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:12px;justify-items:center}
+body.call{background:var(--key);color:#fff}body.call .no,body.call .mute{color:#fff}body.call .foot button{background:transparent;color:#fff;border-color:#fff}body.call .ok{background:#fff!important;color:var(--key)!important}
+/* 직원 */
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--edge);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;z-index:1}header h1{font-size:19px;margin-right:auto}
+#desk{max-width:900px;margin:0 auto;padding:0 16px 64px}#bar{background:#fdeae4;color:var(--warn);padding:10px 16px;font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0;gap:12px}.figs b{display:block;font-size:32px;line-height:1.15}
+.next{padding-bottom:20px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:84px 1fr auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.row>b{font-size:32px;line-height:1}.row .b{display:flex;gap:8px;flex-wrap:wrap}.row.on{background:var(--sel);margin:0 -16px;padding-inline:16px}
+section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight:700;border-top:1px solid var(--line)}
+/* 태블릿 접수: 왼쪽 광고, 오른쪽 접수 */
+#kiosk{height:100dvh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+#ad{position:relative;background:var(--key);color:#fff;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ad strong{font-size:clamp(32px,4.5vw,60px);line-height:1.2;text-align:center;padding:24px}
+#ad img,#ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;pointer-events:none}#ad .on{opacity:1}#inst.big{position:absolute;z-index:2;left:24px;right:24px;bottom:24px;width:auto;color:var(--ink)}
+#right{overflow-y:auto;padding:clamp(16px,3vh,36px) clamp(20px,3vw,48px);display:grid;align-content:center}#right>*{width:100%;max-width:520px;margin-inline:auto;display:grid;gap:clamp(8px,1.7vh,18px)}
+#right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}#right #pty{gap:8px}
+#num{height:clamp(46px,7vh,64px);border:1px solid var(--edge);border-radius:3px;display:grid;place-items:center;font-size:30px;font-weight:600;letter-spacing:.02em}#num.no0{color:#767676;font-weight:400}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:clamp(44px,7.2vh,68px);font-size:25px}.pad button:active{background:var(--soft)}
+#right .ck{font-size:15px;line-height:1.45}
+#done{text-align:center}#done .no{font-size:clamp(96px,17vh,150px)}#qr{width:min(230px,28vh);margin:auto}#qr svg{display:block;width:100%;height:auto}
+#set ol{margin:0;padding:0;list-style:none;max-height:38vh;overflow:auto}#set li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}#set li span{flex:1}#set input[type=number]{width:90px;height:48px;border:1px solid var(--edge);padding:0 10px}#set{width:min(560px,calc(100vw - 32px))}
+@media(orientation:portrait){#kiosk{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) auto}}
+@media(prefers-reduced-motion:reduce){#ad *{transition:none}}
+dialog{border:1px solid var(--edge);border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}dialog form{display:grid;gap:18px}
+thead th{white-space:nowrap}
+@media(max-width:620px){header{position:static}th,td{padding:8px 3px}thead th{font-size:13px}.row{grid-template-columns:72px 1fr}.row .b{grid-column:1/-1}.row .b>*{flex:1}}
+
+#wrap{max-width:1280px;margin:0 auto;padding:20px 16px 110px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:36px;align-items:start}#wrap section{display:grid;gap:12px;padding-bottom:26px}#wrap h2{padding:0}
+#wrap .key,#foot .key{background:#1f2937;border-color:#1f2937;color:#fff}
+.clr{display:flex;gap:10px}.clr input[type=color]{width:72px;height:52px;padding:3px;border:1px solid var(--edge);background:#fff;flex:none}.clr input[type=text]{height:52px;border:1px solid var(--edge);padding:0 12px;width:100%;font-size:19px}
+#dz{border:2px dashed var(--edge);border-radius:3px;min-height:84px;width:100%;display:grid;place-items:center;text-align:center;cursor:pointer;padding:12px;font-weight:600}#dz.over{background:var(--soft);border-color:var(--ink)}
+#ml{list-style:none;margin:0;padding:0}#ml li{display:grid;grid-template-columns:56px 1fr;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#ml img,#ml video{width:56px;height:74px;object-fit:cover;background:var(--soft);display:block}#ml .nm{font-size:15px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;margin-bottom:6px}#ml .b{display:flex;gap:6px}#ml button{min-height:40px;padding:0 12px;font-size:15px}
+#pv{position:sticky;top:20px}#box{position:relative;overflow:hidden;border:1px solid var(--edge);margin-top:10px}#box #kiosk{width:1180px;height:820px;transform-origin:0 0;grid-template:1fr/1fr 1fr;pointer-events:none}#box #ad img,#box #ad video{opacity:1}
+#foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--edge);padding:12px 16px;display:flex;gap:16px;align-items:center;justify-content:flex-end;z-index:2}#foot button{min-width:180px}#foot #say2{margin-right:auto}
+@media(max-width:860px){#wrap{grid-template-columns:1fr;gap:20px}#pv{position:static;grid-row:1}#foot{flex-wrap:wrap;gap:8px 10px}#foot #say2{flex:1 0 100%;font-size:15px}#foot button{flex:1;min-width:0}#wrap{padding-bottom:150px}}</style></head><body>
+<header><h1>접수 화면 꾸미기</h1></header><p id="say" style="padding:24px 16px">여는 중입니다.</p>
+<div id="wrap" hidden><div>
+<section><h2>왼쪽 이미지</h2><label id="dz" tabindex="0">이미지나 영상을 여기에 놓거나 눌러서 고르세요<input type="file" id="file" accept="image/*,video/*" multiple hidden></label><p class="mute">세로 이미지 1200×1600이 잘 맞습니다. 영상은 한 개에 30MB까지, 소리 없이 나옵니다. 여러 개면 순서대로 돌아갑니다.</p><p class="warn" id="er" role="alert" hidden></p><ol id="ml"></ol>
+<div class="two"><label>이미지 맞춤<select id="fit"><option value="cover">화면 꽉 채우기</option><option value="contain">잘리지 않게 전체</option></select></label><label>한 장에 몇 초<input type="number" id="sec" min="2" max="60" inputmode="numeric"></label></div></section>
+<section><h2>접수하기 버튼 색</h2><div class="clr"><input type="color" id="c1" aria-label="색 고르기"><input type="text" id="c2" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="색 코드"></div><p class="mute" id="cn"></p></section></div>
+<div id="pv"><h2>태블릿에 보일 모습</h2><div id="box"><div id="kiosk" inert><div id="ad"><strong>웨이팅</strong></div><div id="right"><div><header><h1>웨이팅 접수</h1><span>지금 3팀 대기</span></header><div class="two"><label><input type="radio" tabindex="-1"><span>1명</span></label><label><input type="radio" checked tabindex="-1"><span>2명</span></label></div><div class="mute" style="margin-bottom:-6px">휴대폰 번호</div><div id="num">010-1234-5678</div><div class="pad" id="pad"></div><div class="ck"><input type="checkbox" checked tabindex="-1"><span>입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다.</span></div><button class="big" id="go" tabindex="-1">접수하기</button></div></div></div></div></div></div>
+<div id="foot" hidden><span id="say2" role="status"></span><button id="undo">되돌리기</button><button class="key" id="save">태블릿에 적용</button></div>
+<script>// 웨이팅 공통 규칙. 손님 화면, 직원 화면, 준비 스크립트가 함께 쓴다
+// 서버 기록은 한 번 쓰면 고칠 수 없다. 번호를 먼저 쓴 사람만 그 번호를 가지므로 같은 번호가 두 번 나가지 않는다
+const Wait = (() => {
+  const CAP = 10, CONF = { max: 2, eta: false, per: 5 }, enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle, EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, DH = { name: 'ECDH', namedCurve: 'P-256' };
+  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const sha = async s => [...new Uint8Array(await S.digest('SHA-256', enc.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
+  const shopOf = code => sha('popup-wait\n' + code), today = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), pad = n => String(n).padStart(4, '0');
+  const phone = s => { const d = String(s || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : ''; }, fmt = d => d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+
+  const timed = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
+  // 서버 없이 눌러 보는 체험판. 이 기기의 브라우저에만 저장하고, 같은 브라우저의 다른 탭과는 이어진다
+  const DEMO = 'demodemodemodemo', SECRET = 'demo';
+  function demo() {
+    const P = 'wait-demo/', all = () => Object.keys(localStorage).filter(k => k.startsWith(P)).sort().map(k => [k.slice(P.length), localStorage.getItem(k)]);
+    if (!document.getElementById('demo')) { const d = document.createElement('p'); d.id = 'demo'; d.textContent = '체험 화면입니다. 접수는 이 기기에만 저장되고 문자는 가지 않습니다.'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:3px 12px;background:#fff3bf;color:#191919;font-size:13px;text-align:center;pointer-events:none;z-index:9'; document.body.append(d); }
+    const list = async (a, b) => Object.fromEntries(all().filter(([k]) => k >= a && k <= b)), put = async (id, s) => { const o = localStorage.getItem(P + id); if (o !== null && o !== s) return false; localStorage.setItem(P + id, s); return true; };
+    return { list, put, one: async id => localStorage.getItem(P + id) || (id === 'keys' ? (await put(id, await makeKeys(SECRET)), localStorage.getItem(P + id)) : null),
+      stream(a, b) { const f = {}, es = { readyState: 1, addEventListener: (k, v) => { f[k] = v; }, close: () => clearInterval(t) }; let was = null; const t = setInterval(async () => { const d = await list(a, b), j = JSON.stringify(d); if (was === null) es.onopen?.(); if (j !== was) { was = j; f.put({ data: JSON.stringify({ path: '/', data: d }) }); } else f['keep-alive']?.(); }, 300); return es; } };
+  }
+  function server(url, shop, q = '') {
+    if (url === 'demo') return demo();
+    const at = (id, more = '') => `${url.replace(/\/+$/, '')}/shops/${shop}/events${id ? '/' + id : ''}.json${q || (more ? '?' : '')}${q && more ? '&' : ''}${more}`;
+    const range = (a, b) => `orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(JSON.stringify(a))}&endAt=${encodeURIComponent(JSON.stringify(b))}`;
+    async function get(id, more, ms = 12000) { const r = await fetch(at(id, more), { signal: timed(ms) }); if (!r.ok) throw new Error('server ' + r.status); return r.json(); }
+    return {
+      one: (id, ms) => get(id, '', ms), list: (a, b) => get('', range(a, b)).then(x => x || {}), stream: (a, b) => new EventSource(at('', range(a, b))),
+      // true 저장됨, false 이미 다른 내용이 있음
+      async put(id, s) { const r = await fetch(at(id, 'print=silent'), { method: 'PUT', body: JSON.stringify(s), signal: timed(s.length > 3e4 ? 90000 : 12000), keepalive: s.length < 3e4 }); if (r.status === 401 || r.status === 403) return false; if (!r.ok) throw new Error('server ' + r.status); return true; }
+    };
+  }
+
+  // ---------- 열쇠. 서명은 직원만 할 수 있고, 전화번호는 직원 링크로만 풀린다
+  const lock = async secret => S.importKey('raw', await S.digest('SHA-256', enc.encode(secret)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  async function makeKeys(secret) {
+    const s = await S.generateKey(EC, true, ['sign', 'verify']), d = await S.generateKey(DH, true, ['deriveBits']), iv = crypto.getRandomValues(new Uint8Array(12));
+    const priv = JSON.stringify([await S.exportKey('jwk', s.privateKey), await S.exportKey('jwk', d.privateKey)]);
+    return JSON.stringify({ sig: b64(await S.exportKey('raw', s.publicKey)), enc: b64(await S.exportKey('raw', d.publicKey)), iv: b64(iv), priv: b64(await S.encrypt({ name: 'AES-GCM', iv }, await lock(secret), enc.encode(priv))) });
+  }
+  async function openKeys(rec, secret) {
+    const k = JSON.parse(rec), o = { sig: await S.importKey('raw', un(k.sig), EC, true, ['verify']), enc: await S.importKey('raw', un(k.enc), DH, true, []) };
+    if (secret) { const [s, d] = JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: un(k.iv) }, await lock(secret), un(k.priv)))); o.sign = await S.importKey('jwk', s, EC, false, ['sign']); o.open = await S.importKey('jwk', d, DH, false, ['deriveBits']); }
+    return o;
+  }
+  const mix = async (pub, priv, use) => S.importKey('raw', await S.deriveBits({ name: 'ECDH', public: pub }, priv, 256), 'AES-GCM', false, [use]);
+  async function seal(keys, text) {
+    const e = await S.generateKey(DH, true, ['deriveBits']), iv = crypto.getRandomValues(new Uint8Array(12));
+    return [await S.exportKey('raw', e.publicKey), iv, await S.encrypt({ name: 'AES-GCM', iv }, await mix(keys.enc, e.privateKey, 'encrypt'), enc.encode(text))].map(b64).join('.');
+  }
+  async function unseal(keys, s) { const [p, iv, c] = s.split('.').map(un); return dec.decode(await S.decrypt({ name: 'AES-GCM', iv }, await mix(await S.importKey('raw', p, DH, false, []), keys.open, 'decrypt'), c)); }
+
+  // ---------- 기록
+  const act = (k, n, at = Date.now()) => ({ id: `${today(at)}-s-${at}-${rand(6)}`, b: JSON.stringify({ k, n, at }) });
+  // 접수 설정은 날짜와 상관없이 가장 나중 것이 쓰인다
+  const setConf = (c, at = Date.now()) => ({ id: `conf-${at}-${rand(6)}`, b: JSON.stringify({ k: 'conf', at, max: c.max, eta: c.eta, per: c.per }) });
+  const okConf = c => Number.isInteger(c.max) && c.max >= 1 && c.max <= CAP && typeof c.eta === 'boolean' && c.per >= .5 && c.per <= 120;
+  // ---------- 접수 화면 꾸미기. 이미지와 색만 바꿀 수 있는 열쇠를 따로 쓴다. 이 열쇠로는 손님 번호를 볼 수도, 호출할 수도 없다
+  const HEX = /^#[0-9a-f]{6}$/i, FILE = 9e5;
+  async function makeLook(keys, secret) {
+    const p = await S.generateKey(EC, true, ['sign', 'verify']), iv = crypto.getRandomValues(new Uint8Array(12)), b = JSON.stringify({ k: 'lookkey', pub: b64(await S.exportKey('raw', p.publicKey)), iv: b64(iv), priv: b64(await S.encrypt({ name: 'AES-GCM', iv }, await lock(secret), enc.encode(JSON.stringify(await S.exportKey('jwk', p.privateKey))))) });
+    return signed(keys, { id: 'look-key', b });
+  }
+  const openLook = async (rec, secret) => { const k = JSON.parse(JSON.parse(rec).b); return { sign: await S.importKey('jwk', JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: un(k.iv) }, await lock(secret), un(k.priv)))), EC, false, ['sign']) }; };
+  const setLook = (l, at = Date.now()) => ({ id: `look-${at}-${rand(6)}`, b: JSON.stringify({ k: 'look', at, color: l.color, sec: l.sec, fit: l.fit, media: l.media }) });
+  const okLook = l => HEX.test(l.color) && l.sec >= 2 && l.sec <= 60 && ['cover', 'contain'].includes(l.fit) && Array.isArray(l.media) && l.media.length <= 20 && l.media.every(m => /^[a-z2-7]{16}$/.test(m.id) && /^(image|video)\/[\w.+-]+$/.test(m.type) && Number.isInteger(m.n) && m.n > 0 && m.n <= 60 && /^[a-f0-9]{64}$/.test(m.sha) && typeof m.name === 'string' && m.name.length <= 200);
+  const hash = async b => [...new Uint8Array(await S.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+  // 파일은 글자로 바꿔 나눠 올린다. 내용이 바뀌지 않았는지는 서명된 설정의 sha로 확인한다
+  async function putFile(srv, blob, name, step = () => {}) {
+    const raw = await blob.arrayBuffer(), text = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(new Blob([raw])); }), id = rand(16), n = Math.ceil(text.length / FILE);
+    for (let i = 0; i < n; i++) { step(i / n); const k = `file-${id}-${pad(i)}`, s = text.slice(i * FILE, (i + 1) * FILE); let ok; try { ok = await srv.put(k, s); } catch (e) { ok = await srv.put(k, s); } if (!ok) throw new Error('denied'); }
+    return { id, type: blob.type, n, sha: await hash(raw), name: name.slice(0, 200) };
+  }
+  async function getFile(srv, m) {
+    const parts = []; for (let i = 0; i < m.n; i++) { const s = await srv.one(`file-${m.id}-${pad(i)}`, 90000); if (typeof s !== 'string') throw new Error('missing'); parts.push(s); }
+    const bin = atob(parts.join('')), u = new Uint8Array(bin.length); for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i); if (await hash(u) !== m.sha) throw new Error('sha'); return new Blob([u], { type: m.type });
+  }
+  // 버튼 글자는 배경에 맞춰 흰색이나 검은색으로, 흰 바탕의 글자·테두리는 고른 색이 너무 밝으면 검은색으로 한다
+  const lum = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+  const tone = c => { const l = lum(c), w = 1.05 / (l + .05); return { '--btn': c, '--onbtn': w >= 4.5 || w >= (l + .05) / .0588 ? '#ffffff' : '#191919', '--btnline': w < 1.6 ? '#a9a9a9' : c, '--key': w >= 4.5 ? c : '#191919' }; };
+  const paintLook = (look, el = document.documentElement) => { if (look) for (const [k, v] of Object.entries(tone(look.color))) el.style.setProperty(k, v); };
+  const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+  // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
+  const eta = (c, teams) => c.eta && teams ? '약 ' + span(Math.ceil(teams * c.per)) : '';
+  const party = (max, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}명</span></label>`).join('');
+  // 인원 단추는 설정이 바뀔 때만 다시 그린다
+  function drawParty(el, max) { if (+el.dataset.max === max) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = max; el.innerHTML = party(max); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
+  const signed = async (keys, e) => JSON.stringify({ b: e.b, sig: b64(await S.sign(SIG, keys.sign, enc.encode(e.id + '\n' + e.b))) });
+  async function join(srv, keys, { party, tel }, known = 0, max = CONF.max) {
+    if (!Number.isInteger(party) || party < 1 || party > max) throw new Error('party');
+    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel ? await seal(keys, tel) : '' });
+    for (let n = known + 1; n < 10000; n++) if (await srv.put(`${day}-j-${pad(n)}`, s)) return { day, n, token, party };
+    throw new Error('full');
+  }
+
+  // ---------- 자동 문자(솔라피). 열쇠는 보내는 기기에만 둔다. 접수되면 '', 거절되면 이유, 답을 못 받으면 예외
+  async function sms({ key, secret, from }, to, text) {
+    const date = new Date().toISOString(), salt = rand(32), k = await S.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const signature = [...new Uint8Array(await S.sign('HMAC', k, enc.encode(date + salt)))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const r = await fetch('https://api.solapi.com/messages/v4/send-many/detail', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `HMAC-SHA256 apiKey=${key}, date=${date}, salt=${salt}, signature=${signature}` }, body: JSON.stringify({ messages: [{ to, from, text }] }), signal: timed(15000) });
+    const j = await r.json(), bad = j.failedMessageList?.[0]; return !r.ok ? j.errorMessage || '오류 ' + r.status : bad ? bad.statusMessage || '거절됨' : '';
+  }
+
+  // ---------- 앱 설치. 설치한 앱은 주소 뒤 코드 없이 열리므로 이 기기에서 마지막에 연 링크를 기억한다
+  const last = page => { try { return localStorage.getItem('popup-wait-last-' + page) || ''; } catch (e) { return ''; } };
+  function app(page, link, onReady) {
+    try { localStorage.setItem('popup-wait-last-' + page, link); } catch (e) {}
+    navigator.serviceWorker?.register('sw.js').catch(() => {});
+    // 아이폰은 지금 주소를 코드까지 홈 화면에 담으므로 시작 주소를 바꾸는 매니페스트를 주지 않는다
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); onReady(async () => { e.prompt(); return (await e.userChoice).outcome === 'accepted'; }); });
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: page + '.webmanifest' }));
+  }
+
+  const good = new Map(); // 확인한 서명은 다시 계산하지 않는다
+  async function fold(rec, keys, day) {
+    const T = new Map(), ev = [], cs = [], ls = []; let open = true;
+    const real = async (id, s, v, key = keys.sig) => { const c = id + s; if (!good.has(c)) good.set(c, await S.verify(SIG, key, un(v.sig), enc.encode(id + '\n' + v.b)).catch(() => false)); return good.get(c); };
+    let lk = null; if (rec['look-key']) try { const s = rec['look-key'], v = JSON.parse(s); if (await real('look-key', s, v)) { const p = JSON.parse(v.b).pub; if (!good.has(p)) good.set(p, await S.importKey('raw', un(p), EC, false, ['verify'])); lk = good.get(p); } } catch (e) {}
+    for (const [id, s] of Object.entries(rec)) try {
+      if (/^look-\d/.test(id)) { const v = JSON.parse(s), l = JSON.parse(v.b); if (lk && okLook(l) && await real(id, s, v, lk)) ls.push(l); continue; }
+      if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
+      if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
+      else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
+      else if (/^s-\d{13}-/.test(k)) { if (await real(id, s, v)) ev.push(JSON.parse(v.b)); }
+    } catch (e) {}
+    ev.sort((a, b) => a.at - b.at); cs.sort((a, b) => a.at - b.at); const conf = { ...CONF, ...cs.at(-1) };
+    // 접수한 때의 최대 인원을 넘은 접수를 표시한다. 설정이 막 바뀐 1분은 봐준다
+    for (const t of T.values()) { const was = [CONF, ...cs].filter((c, i, a) => (c.at || 0) <= t.at && (!a[i + 1] || a[i + 1].at > t.at - 6e4)); t.over = t.party > Math.max(...was.map(c => c.max), 0); }
+    for (const e of ev) {
+      if (e.k === 'open' || e.k === 'close') { open = e.k === 'open'; continue; }
+      const t = T.get(e.n); if (!t) continue;
+      if (e.x) { if ((t.st !== 'wait' && t.st !== 'call') || typeof e.token !== 'string' || await sha(e.token) !== t.h) continue; t.by = '손님'; }
+      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.first ||= e.at; t.calls++; t.text = ''; } else if (e.k === 'smsok' || e.k === 'smsno') t.text = e.k; else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
+    }
+    const list = [...T.values()].sort((a, b) => a.n - b.n);
+    return { conf, look: ls.sort((a, b) => a.at - b.at).at(-1) || null, open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
+  }
+  // 날짜별 합계. 대기자는 취소와 부재를 포함해 접수한 모두, 입장객은 직원이 입장을 누른 손님이다
+  async function stats(rec, keys) {
+    const days = [...new Set(Object.keys(rec).filter(k => /^\d{4}-\d\d-\d\d-j-/.test(k)).map(k => k.slice(0, 10)))].sort(), by = {}; for (const [k, v] of Object.entries(rec)) (by[k.slice(0, 10)] ||= {})[k] = v;
+    const out = []; for (const day of days) { const { list } = await fold(by[day], keys, day), of = (...s) => list.filter(t => s.includes(t.st)), ppl = l => l.reduce((a, t) => a + t.party, 0), c = list.filter(t => t.first); out.push({ day, team: list.length, ppl: ppl(list), inTeam: of('in').length, inPpl: ppl(of('in')), miss: of('miss').length, cancel: of('cancel').length, waits: c.length, wait: c.reduce((a, t) => a + Math.max(0, t.first - t.at), 0) }); }
+    return out;
+  }
+  // 손님·태블릿용 받기. 처음엔 하루치를 한 번, 그 뒤에는 새로 생긴 것만 받아 서버 사용량을 줄인다
+  function feed(srv, keys) {
+    let day = '', rec = {}, turn = 0;
+    return async (d, all, upto) => {
+      if (all || d !== day) { rec = Object.assign({}, ...await Promise.all([srv.list(d, d + '~'), srv.list('conf-', 'conf-~'), srv.list('look-', 'look-~')])); day = d; turn = 0; return fold(rec, keys, d); }
+      const ks = Object.keys(rec), n = Math.max(0, ...ks.map(k => +(k.match(/-j-(\d{4})$/) || [])[1] || 0)), t = Math.max(0, ...ks.map(k => +(k.match(/-s-(\d{13})-/) || [])[1] || 0).filter(x => x < Date.now() + 6e5));
+      // 기기마다 시계가 조금 달라 2분 겹쳐서 받는다
+      const want = [[`${d}-s-${t ? t - 120000 : 0}`, d + '-s-~']]; if (!upto) want.push([`${d}-j-${pad(n + 1)}`, d + '-j-~']); const slow = turn++ % 4 === 0; if (!upto || slow) want.push([`conf-${Math.max(0, ...ks.map(k => +(k.match(/^conf-(\d{13})/) || [])[1] || 0)) || ''}`, 'conf-~'], [`look-${Math.max(0, ...ks.map(k => +(k.match(/^look-(\d{13})/) || [])[1] || 0)) || ''}`, 'look-~']); if (slow) want.push([d + '-x-0000', `${d}-x-${pad(upto || 9999)}`]);
+      Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
+    };
+  }
+  return { app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+})();
+if (typeof module !== 'undefined') module.exports = Wait;
+</script><script>
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937"}, $ = i => document.getElementById(i), [code, secret] = location.hash.slice(1).split('.'), LIMIT = 30 * 1024 * 1024;
+let srv, keys, pen, saved = null, media = [], look = { color: CFG.color, sec: 6, fit: 'cover' }, busy = false, at = 0, tm = 0, base = '';
+const state = () => JSON.stringify([look, media.map(m => m.id || m.tmp)]), dirty = () => state() !== base, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
+$('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '전체 지움', 0, '지움'].map(k => `<button tabindex="-1"${typeof k === 'string' ? ' style="font-size:18px"' : ''}>${k}</button>`).join('');
+const node = m => Object.assign(document.createElement(m.type.startsWith('video/') ? 'video' : 'img'), { src: m.src, muted: true, loop: true, autoplay: true, playsInline: true, alt: '' });
+function shot() { clearTimeout(tm); for (const x of $('ad').querySelectorAll('img,video')) x.remove(); if (!media.length) return; const m = media[at %= media.length], e = node(m); e.style.objectFit = look.fit; if (look.fit === 'contain') e.style.background = '#fff'; $('ad').append(e); if (media.length > 1) tm = setTimeout(() => { at++; shot(); }, Math.min(look.sec, 4) * 1000); }
+function bar(t) { const d = dirty(); $('save').disabled = busy || !d; $('undo').disabled = busy || !d; $('say2').textContent = t || (d ? '아직 태블릿에 적용하지 않았습니다.' : saved ? '태블릿에 적용된 상태입니다.' : ''); }
+let drawn = '';
+function draw() {
+  Wait.paintLook(look, $('kiosk')); const v = Wait.tone(look.color), g = $('go'); g.style.cssText = `background:${v['--btn']};color:${v['--onbtn']};border-color:${v['--btnline']}`; $('c1').value = look.color; if (document.activeElement !== $('c2')) $('c2').value = look.color; $('cn').textContent = v['--key'] === look.color ? '고른 인원의 테두리와 대기번호에도 같은 색을 씁니다.' : '밝은 색이라 대기번호와 테두리는 잘 보이게 검은색으로 나옵니다.'; $('fit').value = look.fit; if (document.activeElement !== $('sec')) $('sec').value = look.sec;
+  // 이미지가 바뀐 때만 다시 그려 색을 고르는 동안 미리보기가 깜빡이지 않게 한다
+  const sig = JSON.stringify([media.map(m => m.src), look.fit, look.sec, busy]); if (sig === drawn) return bar(); drawn = sig;
+  $('ml').replaceChildren(...media.map((m, i) => { const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('div'), b = document.createElement('div'); n.className = 'nm'; n.textContent = m.name; b.className = 'b'; for (const [t, f, off] of [['위로', () => media.splice(i - 1, 0, ...media.splice(i, 1)), !i], ['아래로', () => media.splice(i + 1, 0, ...media.splice(i, 1)), i === media.length - 1], ['빼기', () => media.splice(i, 1)]]) { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.disabled = off || busy; x.onclick = () => { f(); at = 0; draw(); }; b.append(x); } d.append(n, b); const e = node(m); e.autoplay = false; li.append(e, d); return li; }));
+  shot(); bar();
+}
+// 큰 사진은 태블릿에 충분한 크기로 줄인다. 움직이는 GIF와 작은 파일은 그대로 둔다
+async function shrink(f) {
+  if (f.type === 'image/gif' || f.type === 'image/svg+xml') return f; const b = await createImageBitmap(f), k = Math.min(1, 1800 / b.width, 2400 / b.height); if (k === 1 && f.size < 9e5 && /jpeg|png|webp/.test(f.type)) return f;
+  const c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); return new Promise((ok, no) => c.toBlob(o => o ? ok(o) : no(new Error('blob')), 'image/jpeg', .88));
+}
+async function add(fs) {
+  bad(''); bad.first = true; for (const f of fs) { if (media.length >= 20) { bad('20개까지 넣을 수 있습니다.'); break; } if (!/^(image|video)\//.test(f.type)) { bad(`${f.name}: 이미지나 영상 파일만 넣을 수 있습니다.`); continue; }
+    try { const b = f.type.startsWith('video/') ? f : await shrink(f); if (b.size > LIMIT) { bad(`${f.name}: 30MB보다 큽니다. 줄여서 다시 넣어 주세요.`); continue; } media.push({ tmp: Wait.rand(12), name: f.name, type: b.type, blob: b, src: URL.createObjectURL(b) }); if (bad.first !== false) { at = media.length - 1; bad.first = false; } } catch (e) { bad(`${f.name}: 이 이미지는 열 수 없습니다. JPG나 PNG로 바꿔 주세요.`); } } draw();
+}
+$('file').onchange = e => { const l = [...e.target.files]; e.target.value = ''; add(l); }; $('dz').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
+for (const k of ['dragover', 'drop', 'dragleave']) addEventListener(k, e => { e.preventDefault(); $('dz').classList.toggle('over', k === 'dragover'); if (k === 'drop' && !busy) add([...e.dataTransfer.files]); });
+$('c1').oninput = e => { look.color = e.target.value; draw(); }; $('c2').oninput = e => { let v = e.target.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (Wait.HEX.test(v)) { look.color = v.toLowerCase(); draw(); } }; $('c2').onblur = draw;
+$('fit').onchange = e => { look.fit = e.target.value; draw(); }; $('sec').onchange = e => { look.sec = Math.min(60, Math.max(2, Math.round(+e.target.value) || 6)); e.target.value = look.sec; draw(); };
+function reset() { look = saved ? { color: saved.color, sec: saved.sec, fit: saved.fit } : { color: CFG.color, sec: 6, fit: 'cover' }; media = saved ? saved.media.map(m => ({ ...m })) : []; base = state(); at = 0; draw(); }
+$('undo').onclick = () => { bad(''); reset(); };
+$('save').onclick = async () => {
+  if (busy) return; busy = true; bad(''); draw(); let ok = false;
+  try {
+    for (const [i, m] of media.entries()) if (!m.id) Object.assign(m, await Wait.putFile(srv, m.blob, m.name, p => bar(`올리는 중입니다. ${i + 1}/${media.length}번째 ${Math.round(p * 100)}%`)));
+    bar('적용하는 중입니다.'); const e = Wait.setLook({ ...look, media: media.map(({ id, type, n, sha, name }) => ({ id, type, n, sha, name })) }, Math.max(Date.now(), (saved?.at || 0) + 1)); if (!await srv.put(e.id, await Wait.signed(pen, e))) throw new Error('denied'); saved = { ...JSON.parse(e.b), media: media.map(m => ({ ...m })) }; base = state(); ok = true;
+  } catch (e) { bad('적용하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+  busy = false; draw(); if (ok) bar('적용했습니다. 켜져 있는 태블릿은 1분 안에 바뀝니다.');
+};
+const size = () => { const w = $('box').clientWidth; $('kiosk').style.transform = `scale(${w / 1180})`; $('box').style.height = w * 820 / 1180 + 'px'; }; addEventListener('resize', size); addEventListener('beforeunload', e => { if (keys && dirty()) e.preventDefault(); }); addEventListener('hashchange', () => location.reload());
+(async () => {
+  const say = t => { $('say').textContent = t; }; if (!/^[a-z2-7]{16}$/.test(code) || !secret) return say('받은 링크를 끝까지 그대로 열어 주세요.'); srv = Wait.server(CFG.url, await Wait.shopOf(code), CFG.q);
+  for (;;) try {
+    const k = await Wait.openKeys(await srv.one('keys')), r = await srv.list('look-', 'look-~'); try { pen = await Wait.openLook(r['look-key'], secret); } catch (e) { return say('사용할 수 없는 링크입니다.'); }
+    const l = (await Wait.fold(r, k, Wait.today())).look; if (l) { say('지금 적용된 이미지를 불러오는 중입니다.'); for (const m of l.media) m.src = URL.createObjectURL(await Wait.getFile(srv, m)); saved = l; } keys = k; break;
+  } catch (e) { say('인터넷 연결을 확인하고 있습니다.'); await new Promise(r => setTimeout(r, 4000)); }
+  $('say').hidden = true; $('wrap').hidden = $('foot').hidden = false; size(); reset();
+})();
+</script></body></html>
