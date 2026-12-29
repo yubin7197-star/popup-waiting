@@ -183,7 +183,9 @@ function doPost(e) {
   try {
     const r = JSON.parse(e.postData.contents);
     if (r.key !== KEY) return out({ error: 'key' });
-    MailApp.sendEmail({ to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' });
+    const m = { to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' };
+    // noreply works only on Google Workspace accounts. Gmail accounts send as themselves
+    try { MailApp.sendEmail(Object.assign({ noReply: true }, m)); } catch (x) { MailApp.sendEmail(m); }
     return out({ ok: true, left: MailApp.getRemainingDailyQuota() });
   } catch (x) { return out({ error: String(x) }); }
 }
@@ -257,7 +259,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"8259b75fcf0c"}, $ = i => document.getElementById(i), [code, secret] = location.hash.slice(1).split('.'), LIMIT = 30 * 1024 * 1024;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"23dcee1a476c"}, $ = i => document.getElementById(i), [code, secret] = location.hash.slice(1).split('.'), LIMIT = 30 * 1024 * 1024;
 let srv, keys, pen, saved = null, media = [], look = { color: CFG.color, sec: 6, fit: 'cover' }, busy = false, at = 0, tm = 0, base = '';
 const state = () => JSON.stringify([look, media.map(m => m.id || m.tmp)]), dirty = () => state() !== base, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
 $('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '전체 지움', 0, '지움'].map(k => `<button tabindex="-1"${typeof k === 'string' ? ' style="font-size:18px"' : ''}>${k}</button>`).join('');

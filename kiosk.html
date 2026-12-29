@@ -2474,7 +2474,9 @@ function doPost(e) {
   try {
     const r = JSON.parse(e.postData.contents);
     if (r.key !== KEY) return out({ error: 'key' });
-    MailApp.sendEmail({ to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' });
+    const m = { to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' };
+    // noreply works only on Google Workspace accounts. Gmail accounts send as themselves
+    try { MailApp.sendEmail(Object.assign({ noReply: true }, m)); } catch (x) { MailApp.sendEmail(m); }
     return out({ ok: true, left: MailApp.getRemainingDailyQuota() });
   } catch (x) { return out({ error: String(x) }); }
 }
@@ -2548,7 +2550,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"8259b75fcf0c"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"23dcee1a476c"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
 let srv, keys, feed, S = null, tel = '010', mail = '', eng = 0, touch = 0, busy = false, idle = 0, back = 0;
 const L = (...t) => t[eng];
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };

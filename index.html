@@ -177,7 +177,9 @@ function doPost(e) {
   try {
     const r = JSON.parse(e.postData.contents);
     if (r.key !== KEY) return out({ error: 'key' });
-    MailApp.sendEmail({ to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' });
+    const m = { to: r.to, subject: r.subject, body: r.body, name: r.name || 'Waitlist' };
+    // noreply works only on Google Workspace accounts. Gmail accounts send as themselves
+    try { MailApp.sendEmail(Object.assign({ noReply: true }, m)); } catch (x) { MailApp.sendEmail(m); }
     return out({ ok: true, left: MailApp.getRemainingDailyQuota() });
   } catch (x) { return out({ error: String(x) }); }
 }
@@ -251,7 +253,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const TITLE = document.title, CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"8259b75fcf0c"}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
+const TITLE = document.title, CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"23dcee1a476c"}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
 let eng = null; const L = (...t) => t[eng];
 function lang(g) {
   if (eng === g) return; eng = g; const on = !!g; document.documentElement.lang = Wait.LANGS[g][0]; Wait.drawLangs($('lgs'), g, n => { $('f').reset(); $('er').hidden = true; lang(n); loop(); }); $('bt').hidden = on; $('bm').hidden = !on; $('tel').required = !on; $('ma').required = on;
