@@ -2557,7 +2557,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"238347bc30a6"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"90eef4dcf39d"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
 let srv, keys, feed, S = null, tel = '010', mail = '', eng = 0, touch = 0, busy = false, idle = 0, back = 0;
 const L = (...t) => t[eng];
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };

@@ -267,16 +267,20 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"238347bc30a6"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"90eef4dcf39d"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
 let srv, keys, rec = {}, conf = {}, S = null, es = null, day = Wait.today(), beat = 0, tels = new Map(), sending = false, drawing = Promise.resolve(), ask = null;
 const out = () => { try { return JSON.parse(localStorage.getItem(OUT)) || {}; } catch (e) { return {}; } }, setOut = o => localStorage.setItem(OUT, JSON.stringify(o));
 const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, MAIL = 'popup-mail-api', mapi = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(MAIL)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set();
 const words = n => `${CFG.name ? `[${CFG.name}] ` : ''}대기번호 ${n}번 고객님, 입장하실 차례입니다. 매장 입구로 와 주세요.`;
 // 메일은 손님이 접수한 언어로 보낸다
-const letter = (n, f = 1) => { const b = CFG.name, [subject, text] = { 1: [`It is your turn: No. ${n}${b ? ` (${b})` : ''}`, `Hello,\n\nIt is now your turn to enter. Your waiting number is ${n}.\nPlease come to the entrance and show this email to our staff.\n\nThis is an automatic message. Please do not reply.\n`], 2: [`轮到您入场了：${n}号${b ? `（${b}）` : ''}`, `您好：\n\n现在轮到您入场了。您的号码是${n}号。\n请到入口，向工作人员出示此邮件。\n\n此邮件为自动发送，请勿回复。\n`], 3: [`ご入場の順番です：${n}番${b ? `（${b}）` : ''}`, `お待たせいたしました。\n\nご入場の順番になりました。受付番号は${n}番です。\n入口でこのメールをスタッフにお見せください。\n\nこのメールは自動送信です。返信はできません。\n`] }[f || 1]; return { subject, body: text + (b ? `\n${b}\n` : ''), name: mapi()?.name || b || 'Waitlist' }; };
+// 누가, 왜 보냈는지 적힌 메일이 스팸으로 덜 분류된다. 이름, 접수한 시각, 받은 이유를 함께 적는다. 링크는 넣지 않는다
+const letter = ({ n, f, party, at }) => { const name = mapi()?.name || CFG.name, b = CFG.name || name, c = Wait.clock(at), [subject, body] = {
+  1: [`${b ? b + ' waitlist' : 'Waitlist'} No. ${n}: it is your turn`, `Hello,\n\nThank you for waiting${b ? ` at ${b}` : ''}. It is now your turn to enter.\n\nYour number: ${n}\nPeople: ${party}\nJoined at: ${c}\n\nPlease come to the entrance and show this email to our staff.\n\nYou received this email because this address was entered on our store waitlist today. This is an automatic message, so please do not reply.\n`],
+  2: [`${b ? b + ' ' : ''}排队${n}号：轮到您入场了`, `您好：\n\n感谢您的耐心等候${b ? `（${b}）` : ''}。现在轮到您入场了。\n\n您的号码：${n}号\n入场人数：${party}位\n登记时间：${c}\n\n请到入口，向工作人员出示此邮件。\n\n您收到此邮件，是因为今天在本店排队登记时填写了此邮箱。此邮件为自动发送，请勿回复。\n`],
+  3: [`${b ? b + ' ' : ''}受付番号${n}番：ご入場の順番です`, `お待たせいたしました${b ? `（${b}）` : ''}。ご入場の順番になりました。\n\n受付番号：${n}番\n人数：${party}名\n受付時刻：${c}\n\n入口でこのメールをスタッフにお見せください。\n\nこのメールは、本日当店の順番待ち受付で入力されたアドレスにお送りしています。自動送信のため、返信はできません。\n`] }[f || 1]; return { subject, body: body + (b ? `\n${b}\n` : ''), name: name || 'Waitlist' }; };
 // 답을 받지 못하면 다시 보내지 않는다. 이미 갔을 수 있어 직원이 보고 고른다
 async function text(t) {
-  const a = t?.mail ? mapi() : api(), to = t?.mail || t?.tel; if (!a || !to || going.has(t.n)) return; going.add(t.n); why.delete(t.n); let x; try { x = t.mail ? await Wait.mail(a, { to, ...letter(t.n, t.f) }) : await Wait.sms(a, to, words(t.n)); } catch (e) { x = '인터넷 문제로 보냈는지 확인하지 못했습니다'; }
+  const a = t?.mail ? mapi() : api(), to = t?.mail || t?.tel; if (!a || !to || going.has(t.n)) return; going.add(t.n); why.delete(t.n); let x; try { x = t.mail ? await Wait.mail(a, { to, ...letter(t) }) : await Wait.sms(a, to, words(t.n)); } catch (e) { x = '인터넷 문제로 보냈는지 확인하지 못했습니다'; }
   going.delete(t.n); if (x) why.set(t.n, x); send(x ? 'smsno' : 'smsok', t.n);
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), line = t => t.tel ? `sms:${t.tel}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(words(t.n))}` : '';
@@ -360,7 +364,7 @@ $('mc').onclick = () => copy(Wait.gas(mkey()), $('mc')); $('mno').onclick = () =
 $('fm').onsubmit = async e => {
   e.preventDefault(); const bad = t => { $('me').textContent = t; $('me').hidden = false; }, [url, x = ''] = $('mu').value.trim().split('#'), [k, nm = ''] = x.split(/\.(.*)/s), a = { url, key: k || mkey(), name: $('mn').value.trim() || (() => { try { return decodeURIComponent(nm); } catch (e) { return ''; } })() }, to = Wait.email($('mt').value);
   if (!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/.test(url)) return bad('웹 앱 주소를 확인해 주세요. https://script.google.com/ 으로 시작하고 /exec 로 끝납니다.'); if (!to) return bad('시험 메일을 받을 주소를 확인해 주세요.');
-  $('mgo').disabled = true; try { const x = await Wait.mail(a, { to, ...letter(0), name: a.name || CFG.name || 'Waitlist' }); if (x) bad('보내지 못했습니다: ' + x); else { await shareMail(a); $('moff').hidden = false; $('dm').close(); draw(); } } catch (x) { bad('구글에 연결하지 못했습니다. 배포할 때 액세스 권한을 모든 사용자로 했는지 확인해 주세요.'); } $('mgo').disabled = false;
+  $('mgo').disabled = true; try { const x = await Wait.mail(a, { to, ...letter({ n: 0, f: 1, party: 1, at: Date.now() }), name: a.name || CFG.name || 'Waitlist' }); if (x) bad('보내지 못했습니다: ' + x); else { await shareMail(a); $('moff').hidden = false; $('dm').close(); draw(); } } catch (x) { bad('구글에 연결하지 못했습니다. 배포할 때 액세스 권한을 모든 사용자로 했는지 확인해 주세요.'); } $('mgo').disabled = false;
 };
 // ---------- 새로고침과 새 버전. 쓰는 중이 아니면 스스로 바꾼다
 let touch = Date.now(); addEventListener('pointerdown', () => { touch = Date.now(); }); const free = () => !going.size && !document.querySelector('dialog[open]') && !Object.keys(out()).length && Date.now() - touch > 60000;

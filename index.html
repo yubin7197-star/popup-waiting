@@ -260,7 +260,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const TITLE = document.title, CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"238347bc30a6"}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
+const TITLE = document.title, CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"90eef4dcf39d"}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
 let eng = null; const L = (...t) => t[eng];
 function lang(g) {
   if (eng === g) return; eng = g; const on = !!g; document.documentElement.lang = Wait.LANGS[g][0]; Wait.drawLangs($('lgs'), g, n => { $('f').reset(); $('er').hidden = true; lang(n); loop(); }); $('bt').hidden = on; $('bm').hidden = !on; $('tel').required = !on; $('ma').required = on;

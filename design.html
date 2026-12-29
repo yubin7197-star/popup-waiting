@@ -266,7 +266,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"238347bc30a6"}, $ = i => document.getElementById(i), [code, secret] = location.hash.slice(1).split('.'), LIMIT = 30 * 1024 * 1024;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"90eef4dcf39d"}, $ = i => document.getElementById(i), [code, secret] = location.hash.slice(1).split('.'), LIMIT = 30 * 1024 * 1024;
 let srv, keys, pen, saved = null, media = [], look = { color: CFG.color, sec: 6, fit: 'cover' }, busy = false, at = 0, tm = 0, base = '';
 const state = () => JSON.stringify([look, media.map(m => m.id || m.tmp)]), dirty = () => state() !== base, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
 $('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '전체 지움', 0, '지움'].map(k => `<button tabindex="-1"${typeof k === 'string' ? ' style="font-size:18px"' : ''}>${k}</button>`).join('');
