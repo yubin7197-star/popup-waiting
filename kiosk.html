@@ -34,8 +34,10 @@ section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight
 #right header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px}#right h1{font-size:30px}#right .two span{height:clamp(50px,7.5vh,72px)}#right #pty{gap:8px}
 #num{height:clamp(46px,7vh,64px);border:1px solid var(--edge);border-radius:3px;display:grid;place-items:center;font-size:30px;font-weight:600;letter-spacing:.02em}#num.no0{color:#767676;font-weight:400}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:clamp(44px,7.2vh,68px);font-size:25px}.pad button:active{background:var(--soft)}
-#lang{border:2px solid var(--key);white-space:nowrap}#right #lang{min-height:44px;font-size:17px}#right header{align-items:center}#right header h1{line-height:1.15}#right #now{margin:0;color:var(--mute);font-size:15px;line-height:1.25}#num.em{font-size:21px;padding:2px 10px;line-height:1.15;text-align:center;letter-spacing:0}
-.kb{display:grid;gap:5px}.kr{display:flex;gap:5px}.kr button{flex:1;padding:0;min-height:clamp(38px,5.6vh,58px);font-size:20px}.kr.s button{font-size:15px;min-height:clamp(36px,4.9vh,50px);white-space:nowrap}.kr button:active{background:var(--soft)}
+#lang{border:2px solid var(--key);white-space:nowrap}#right #lang{padding-block:5px}#lang small{display:block;font-size:13px;font-weight:400;line-height:1.2}#lgs{display:flex;gap:6px;justify-content:flex-end}#lgs.many button{white-space:nowrap}#right #lgs.many button{min-height:44px;padding:0 10px;font-size:15px}html:not([lang=ko]) #right header h1{font-size:24px}
+:lang(zh-CN){word-break:normal;font-family:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}:lang(ja){word-break:normal;font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}html:lang(zh-CN) body,html:lang(ja) body{font-family:inherit;word-break:normal}
+#right #lang{min-height:44px;font-size:17px}#right header{align-items:center}#right header h1{line-height:1.15}#right #now{margin:0;color:var(--mute);font-size:15px;line-height:1.25}#num.em{font-size:21px;padding:2px 10px;line-height:1.15;text-align:center;letter-spacing:0}
+.kb{display:grid;gap:5px}.kr:last-child button{flex:1 1 auto}.kr{display:flex;gap:5px}.kr button{flex:1;padding:0;min-height:clamp(38px,5.6vh,58px);font-size:20px}.kr.s button{font-size:15px;min-height:clamp(36px,4.9vh,50px);white-space:nowrap}.kr button:active{background:var(--soft)}
 .row2{display:flex;gap:12px;align-items:center}.tag{border:1px solid var(--key);color:var(--key);padding:0 6px;border-radius:3px;font-size:14px;font-weight:600}
 #right .ck{font-size:15px;line-height:1.45}
 @media(max-height:830px){#right{padding-block:10px}#right>*{gap:8px}#right .ck{font-size:14px;line-height:1.35}#right #num{min-height:48px}}
@@ -50,7 +52,7 @@ thead th{white-space:nowrap}
 </style></head><body>
 <div id="kiosk"><div id="ad"><strong>웨이팅</strong><button id="inst" class="big" hidden>이 태블릿에 앱으로 설치</button></div><div id="right">
 <div id="say">여는 중입니다.</div>
-<form id="f" hidden><header><div><h1 id="ttl">웨이팅 접수</h1><p id="now"></p></div><button type="button" id="lang">외국인 Foreigner</button></header>
+<form id="f" hidden><header><div><h1 id="ttl">웨이팅 접수</h1><p id="now"></p></div><div id="lgs"></div></header>
 <fieldset><legend><span id="lp">입장 인원</span> <span class="mute" id="lim"></span></legend><div class="two" id="pty"></div></fieldset>
 <div class="mute" style="margin-bottom:-6px" id="ln">휴대폰 번호</div><div id="num" aria-live="polite"></div><div class="pad" id="pad"></div>
 <label class="ck"><input type="checkbox" id="ok"><span id="lk">입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.</span></label>
@@ -2437,14 +2439,21 @@ const Wait = (() => {
   const paintLook = (look, el = document.documentElement) => { if (look) for (const [k, v] of Object.entries(tone(look.color))) el.style.setProperty(k, v); };
   const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
   // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
-  const eta = (c, teams, en) => { if (!c.eta || !teams) return ''; const m = Math.ceil(teams * c.per), h = Math.floor(m / 60); return en ? `about ${[h && `${h} hr`, (m % 60 || !h) && `${m % 60} min`].filter(Boolean).join(' ')}` : '약 ' + span(m); };
-  const party = (max, en, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}${en ? '' : '명'}</span></label>`).join('');
+  // 화면 언어: 0 한국어, 1 영어, 2 중국어 간체, 3 일본어. 외국인 접수는 이 번호를 기록에 함께 남긴다
+  const LANGS = [['ko', '한국어', '한국어'], ['en', 'English', '영어'], ['zh-CN', '中文', '중국어'], ['ja', '日本語', '일본어']];
+  const eta = (c, teams, lg = 0) => { if (!c.eta || !teams) return ''; const m = Math.ceil(teams * c.per), h = Math.floor(m / 60); const w = (a, b, j) => [h && h + a, (m % 60 || !h) && m % 60 + b].filter(Boolean).join(j); return lg === 1 ? 'about ' + w(' hr', ' min', ' ') : lg === 2 ? '约' + w('小时', '分钟', '') : lg === 3 ? '約' + w('時間', '分', '') : '약 ' + span(m); };
+  const party = (max, lg, id = 'p') => Array.from({ length: max }, (_, i) => `<label><input type="radio" name="party" id="${id}${i + 1}" value="${i + 1}"><span>${i + 1}${['명', '', '位', '名'][lg]}</span></label>`).join('');
   // 인원 단추는 설정이 바뀔 때만 다시 그린다
-  function drawParty(el, max, en = false) { const is = max + (en ? 'e' : ''); if (el.dataset.max === is) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = is; el.innerHTML = party(max, en); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
+  // 언어 고르기: 한국어 화면에는 외국인 단추 하나, 외국어 화면에는 나머지 언어 단추
+  function drawLangs(el, now, pick) {
+    el.innerHTML = now ? LANGS.map((l, i) => i === now ? '' : `<button type="button" data-g="${i}" lang="${l[0]}">${l[1]}</button>`).join('') : '<button type="button" id="lang" data-g="1">외국인 Foreigner<small>English · <span lang="zh-CN">中文</span> · <span lang="ja">日本語</span></small></button>';
+    el.className = now ? 'many' : ''; for (const b of el.children) b.onclick = () => pick(+b.dataset.g);
+  }
+  function drawParty(el, max, lg = 0) { const is = max + '-' + lg; if (el.dataset.max === is) return; const v = +(el.querySelector('input:checked')?.value || 0); el.dataset.max = is; el.innerHTML = party(max, lg); el.style.gridTemplateColumns = `repeat(${max > 6 ? 5 : Math.min(max, max > 4 ? 3 : 4)}, 1fr)`; if (v && v <= max) el.querySelector(`[value="${v}"]`).checked = true; }
   const signed = async (keys, e) => JSON.stringify({ b: e.b, sig: b64(await S.sign(SIG, keys.sign, enc.encode(e.id + '\n' + e.b))) });
-  async function join(srv, keys, { party, tel, mail }, known = 0, max = CONF.max) {
+  async function join(srv, keys, { party, tel, mail, f }, known = 0, max = CONF.max) {
     if (!Number.isInteger(party) || party < 1 || party > max) throw new Error('party');
-    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel || mail ? await seal(keys, tel || mail) : '', ...(mail ? { f: 1 } : {}) });
+    const token = rand(24), day = today(), at = Date.now(), s = JSON.stringify({ party, at, h: await sha(token), p: tel || mail ? await seal(keys, tel || mail) : '', ...(mail ? { f: LANGS[f] && f || 1 } : {}) });
     for (let n = known + 1; n < 10000; n++) if (await srv.put(`${day}-j-${pad(n)}`, s)) return { day, n, token, party };
     throw new Error('full');
   }
@@ -2502,7 +2511,7 @@ function doPost(e) {
       if (/^look-\d/.test(id)) { const v = JSON.parse(s), l = JSON.parse(v.b); if (lk && okLook(l) && await real(id, s, v, lk)) ls.push(l); continue; }
       if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
       if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
-      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: v.f === 1, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: [1, 2, 3].includes(v.f) ? v.f : 0, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
       else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
       else if (/^s-\d{13}-/.test(k)) { if (await real(id, s, v)) ev.push(JSON.parse(v.b)); }
     } catch (e) {}
@@ -2535,44 +2544,46 @@ function doPost(e) {
       Object.assign(rec, ...await Promise.all(want.map(w => srv.list(...w)))); return fold(rec, keys, d);
     };
   }
-  return { email, gas, mail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
+  return { LANGS, drawLangs, email, gas, mail, newer, app, last, sms, DEMO, SECRET, HEX, makeLook, openLook, setLook, putFile, getFile, tone, paintLook, CAP, CONF, setConf, clock, span, eta, drawParty, stats, feed, sha, rand, shopOf, today, pad, phone, fmt, server, makeKeys, openKeys, seal, unseal, act, signed, join, fold };
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"2538a09e108c"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
-let srv, keys, feed, S = null, tel = '010', mail = '', eng = false, touch = 0, busy = false, idle = 0, back = 0;
-const L = (ko, en) => eng ? en : ko;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"8259b75fcf0c"}, $ = i => document.getElementById(i), code = location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : Wait.last('kiosk'));
+let srv, keys, feed, S = null, tel = '010', mail = '', eng = 0, touch = 0, busy = false, idle = 0, back = 0;
+const L = (...t) => t[eng];
 const page = id => { for (const m of ['say', 'f', 'done']) $(m).hidden = m !== id; }, say = t => { $('say').textContent = t; page('say'); }, bad = t => { $('er').textContent = t; $('er').hidden = !t; };
 const awake = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };
 
 // ---------- 오른쪽: 접수
 function num() { if (eng) { $('num').textContent = mail || 'name@example.com'; $('num').className = mail ? 'em' : 'em no0'; return; } const d = tel; $('num').textContent = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d + '-'; $('num').className = d === '010' ? 'no0' : ''; }
-function reset() { clearInterval(back); clearTimeout(idle); $('f').reset(); tel = '010'; mail = ''; lang(false); num(); bad(''); draw(); }
-function draw() { if (S) setLook(S.look); if (busy || !$('done').hidden) return; if (!S) return; const w = S.list.filter(t => t.st === 'wait').length; $('now').textContent = eng ? w ? `${w} ${w > 1 ? 'teams' : 'team'} waiting now${S.conf.eta ? `, ${Wait.eta(S.conf, w, true)}` : ''}` : 'No waiting now' : w ? `지금 ${w}팀 대기${S.conf.eta ? `, 예상 ${Wait.eta(S.conf, w)}` : ''}` : '바로 접수 가능'; $('lim').textContent = L(`(한 번에 최대 ${S.conf.max}명)`, `(up to ${S.conf.max})`); Wait.drawParty($('pty'), S.conf.max, eng); if (S.open) page('f'); else say('지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.'); }
+function reset() { clearInterval(back); clearTimeout(idle); $('f').reset(); tel = '010'; mail = ''; lang(0); num(); bad(''); draw(); }
+function draw() { if (S) setLook(S.look); if (busy || !$('done').hidden) return; if (!S) return; const w = S.list.filter(t => t.st === 'wait').length; $('now').textContent = w ? L(`지금 ${w}팀 대기`, `${w} ${w > 1 ? 'teams' : 'team'} waiting`, `现在有${w}组在等候`, `現在${w}組待ち`) + (S.conf.eta ? L(', 예상 ', ', ', '，', '、') + Wait.eta(S.conf, w, eng) : '') : L('바로 접수 가능', 'No waiting now', '现在无需等候', '待ち時間なし'); $('lim').textContent = L(`(한 번에 최대 ${S.conf.max}명)`, `(up to ${S.conf.max})`, `（每次最多${S.conf.max}位）`, `（1回${S.conf.max}名まで）`); Wait.drawParty($('pty'), S.conf.max, eng); if (S.open) page('f'); else say('지금은 접수를 받지 않습니다. 현장 직원에게 문의해 주세요.'); }
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, '전체 지움', 0, '지움'].map(k => `<button type="button" data-k="${k}"${typeof k === 'string' ? ' style="font-size:18px"' : ''}>${k}</button>`).join('');
 // 외국인 접수: 태블릿 자판은 앞 손님의 주소를 추천할 수 있어 화면에 있는 자판만 쓴다
-const KEYS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm._-'].map(x => [...x]).concat([['+', '@', '.com', 'Clear', 'Delete'], ['@gmail.com', '@icloud.com', '@outlook.com', '@qq.com']]).map((x, i) => `<div class="kr${i > 3 ? ' s' : ''}">${x.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`).join('');
-function lang(on) {
-  eng = on; document.documentElement.lang = L('ko', 'en'); $('pad').className = L('pad', 'kb'); $('pad').innerHTML = L(DIGITS, KEYS); bad('');
-  for (const [i, ko, en] of [['ttl', '웨이팅 접수', 'Join the waitlist'], ['lang', '외국인 Foreigner', '한국어'], ['lp', '입장 인원', 'Number of people'], ['ln', '휴대폰 번호', 'Email address'], ['go', '접수하기', 'Join'], ['dn', '대기번호', 'Your number'],
-    ['lk', '입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.', 'I agree to the collection of my email address so I can be told when it is my turn. It is kept only during this event. If you do not agree, please ask our staff.'],
-    ['dq', '폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.', 'Scan with your phone to see your place in line and get an alert when it is your turn.']]) $(i).textContent = L(ko, en);
+const MAILS = ['@gmail.com', '@icloud.com', '@outlook.com', '@yahoo.com'], NEAR = [, MAILS, ['@qq.com', '@163.com', '@126.com', '@gmail.com'], ['@gmail.com', '@icloud.com', '@yahoo.co.jp', '@docomo.ne.jp']];
+const KEYS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm._-'].map(x => [...x]).concat([['+', '@', '.com', 'Clear', 'Delete'], MAILS]).map((x, i) => `<div class="kr${i > 3 ? ' s' : ''}">${x.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`).join('');
+function lang(g) {
+  eng = g; document.documentElement.lang = Wait.LANGS[g][0]; $('pad').className = g ? 'kb' : 'pad'; $('pad').innerHTML = g ? KEYS : DIGITS; bad('');
+  if (g) { const key = { Clear: L('', 'Clear', '清空', '全消去'), Delete: L('', 'Delete', '删除', '削除') }; for (const b of $('pad').querySelectorAll('button')) if (key[b.dataset.k]) b.textContent = key[b.dataset.k]; $('pad').querySelectorAll('.kr:last-child button').forEach((b, i) => { b.dataset.k = b.textContent = NEAR[g][i]; }); }
+  Wait.drawLangs($('lgs'), g, n => { $('f').reset(); tel = '010'; if (!n) mail = ''; lang(n); draw(); });
+  for (const [i, ...x] of [['ttl', '웨이팅 접수', 'Join the waitlist', '排队登记', '順番待ち受付'], ['lp', '입장 인원', 'Number of people', '入场人数', '入場人数'], ['ln', '휴대폰 번호', 'Email address', '电子邮箱', 'メールアドレス'], ['go', '접수하기', 'Join', '登记', '受付する'], ['dn', '대기번호', 'Your number', '您的号码', '受付番号'],
+    ['lk', '입장 순서를 알리기 위해 휴대폰 번호를 수집하는 데 동의합니다. 번호는 행사 기간에만 보관합니다. 동의하지 않으면 현장 직원에게 접수해 주세요.', 'I agree to the collection of my email address so I can be told when it is my turn. It is kept only during this event. If you do not agree, please ask our staff.', '为了通知您入场顺序，我同意收集我的电子邮箱。邮箱仅在活动期间保存。如不同意，请向现场工作人员登记。', '入場の順番をお知らせするため、メールアドレスの収集に同意します。アドレスはイベント期間中のみ保管します。同意されない場合は、スタッフにお声がけください。'],
+    ['dq', '폰으로 찍으면 순서를 보고 차례 알림을 받을 수 있습니다.', 'Scan with your phone to see your place in line and get an alert when it is your turn.', '用手机扫码，可查看排队情况，轮到您时会收到提醒。', 'スマートフォンで読み取ると、順番の確認と呼び出しの通知ができます。']]) $(i).textContent = L(...x);
   num();
 }
-$('lang').onclick = () => { $('f').reset(); tel = '010'; mail = ''; lang(!eng); draw(); };
 const typed = k => k === 'Delete' ? mail.slice(0, -1) : k === 'Clear' ? '' : k[0] === '@' && k.length > 1 ? mail.split('@')[0] + k : k === '@' && mail.includes('@') ? mail : (mail + k).slice(0, 100);
 $('pad').onclick = e => { const k = e.target.dataset.k; if (!k) return; if (eng) { mail = typed(k); return num(); } tel = k === '지움' ? tel.slice(0, -1) : k === '전체 지움' ? '010' : tel.length < 11 ? tel + k : tel; if (tel.length < 3 ) tel = '010'; num(); };
 // 쓰다 만 번호가 다음 손님에게 보이지 않게 1분 동안 만지지 않으면 비운다
 addEventListener('pointerdown', () => { touch = Date.now(); awake(); clearTimeout(idle); if (!$('f').hidden) idle = setTimeout(() => { if (!busy) reset(); }, 60000); });
 $('f').onsubmit = async e => {
   e.preventDefault(); if (busy) return; const party = +new FormData($('f')).get('party'), t = eng ? Wait.email(mail) : Wait.phone(tel);
-  if (!party) return bad(L('입장 인원을 눌러 주세요.', 'Please choose the number of people.')); if (!t || (!eng && tel.length < 11)) return bad(L('휴대폰 번호를 끝까지 눌러 주세요.', 'Please check your email address.')); if (!$('ok').checked) return bad(L('번호 수집에 동의해 주세요.', 'Please tick the box to agree.'));
-  bad(''); busy = true; $('go').disabled = true; $('go').textContent = L('접수하고 있습니다', 'Joining'); let me = null;
-  try { S = await feed(Wait.today(), true); if (S.open && party > S.conf.max) bad(L('입장 인원을 다시 골라 주세요.', 'Please choose the number of people again.')); else if (S.open) me = await Wait.join(srv, keys, { party, [eng ? 'mail' : 'tel']: t }, S.last, S.conf.max); } catch (x) { bad(L('접수되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'That did not go through. Please try again or ask our staff.')); }
-  busy = false; $('go').disabled = false; $('go').textContent = L('접수하기', 'Join'); if (!me) return S ? draw() : undefined;
+  if (!party) return bad(L('입장 인원을 눌러 주세요.', 'Please choose the number of people.', '请选择入场人数。', '人数を選んでください。')); if (!t || (!eng && tel.length < 11)) return bad(L('휴대폰 번호를 끝까지 눌러 주세요.', 'Please check your email address.', '请检查电子邮箱地址。', 'メールアドレスをご確認ください。')); if (!$('ok').checked) return bad(L('번호 수집에 동의해 주세요.', 'Please tick the box to agree.', '请勾选同意。', '同意にチェックを入れてください。'));
+  bad(''); busy = true; $('go').disabled = true; $('go').textContent = L('접수하고 있습니다', 'Joining', '正在登记', '受付中です'); let me = null;
+  try { S = await feed(Wait.today(), true); if (S.open && party > S.conf.max) bad(L('입장 인원을 다시 골라 주세요.', 'Please choose the number of people again.', '请重新选择入场人数。', '人数をもう一度選んでください。')); else if (S.open) me = await Wait.join(srv, keys, { party, [eng ? 'mail' : 'tel']: t, f: eng }, S.last, S.conf.max); } catch (x) { bad(L('접수되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'That did not go through. Please try again or ask our staff.', '登记未成功。请重试或咨询工作人员。', '受付できませんでした。もう一度押すか、スタッフにお声がけください。')); }
+  busy = false; $('go').disabled = false; $('go').textContent = L('접수하기', 'Join', '登记', '受付する'); if (!me) return S ? draw() : undefined;
   const a = S.ahead(me.n).length, q = qrcode(0, 'M'); q.addData(new URL('index.html', location.href.split('#')[0]).href + `#${code}.${me.n}.${me.token}`); q.make();
-  $('no').textContent = me.n; $('st').textContent = eng ? a ? `${a} ${a > 1 ? 'teams' : 'team'} ahead of you${S.conf.eta ? `, ${Wait.eta(S.conf, a, true)}` : ''}` : 'You are next' : a ? `앞에 ${a}팀 있습니다${S.conf.eta ? `. 예상 ${Wait.eta(S.conf, a)}` : ''}` : '다음 차례입니다'; $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); page('done');
-  let left = 30; const home = () => { $('home').textContent = L(`처음으로 (${left}초)`, `Done (${left})`); }; home(); back = setInterval(() => { if (--left <= 0) $('home').click(); else home(); }, 1000);
+  $('no').textContent = me.n; $('st').textContent = a ? L(`앞에 ${a}팀 있습니다`, `${a} ${a > 1 ? 'teams' : 'team'} ahead of you`, `前面还有${a}组`, `前に${a}組お待ちです`) + (S.conf.eta ? L('. 예상 ', ', ', '，', '、') + Wait.eta(S.conf, a, eng) : '') : L('다음 차례입니다', 'You are next', '下一位就是您', '次の順番です'); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); page('done');
+  let left = 30; const home = () => { $('home').textContent = L(`처음으로 (${left}초)`, `Done (${left})`, `完成 (${left})`, `完了 (${left})`); }; home(); back = setInterval(() => { if (--left <= 0) $('home').click(); else home(); }, 1000);
 };
 $('home').onclick = () => { $('done').hidden = true; $('qr').innerHTML = ''; reset(); loop(); };
 let timer = 0; async function loop(all) { clearTimeout(timer); try { S = await feed(Wait.today(), all); draw(); } catch (e) { if (!S) say('인터넷 연결을 확인하고 있습니다.'); else $('now').textContent = '인터넷 연결 확인 중'; } timer = setTimeout(loop, 15000); }
@@ -2620,7 +2631,7 @@ addEventListener('visibilitychange', () => { if (!document.hidden) { awake(); if
 const idle2 = () => !busy && !$('f').hidden && !document.querySelector('dialog[open]') && Date.now() - touch > 30000 && tel === '010' && !mail && !$('ok').checked && !$('pty').querySelector(':checked');
 setInterval(async () => { if (CFG.v && idle2() && await Wait.newer(CFG.v, 'kiosk').catch(() => false) && idle2()) location.reload(); }, CFG.tick || 180000);
 $('upd').onclick = async () => { $('uv').textContent = '확인하는 중입니다'; try { if (await Wait.newer(CFG.v, 'kiosk')) return location.reload(); await loop(true); $('uv').textContent = '최신 버전이고 이미지와 설정도 새로 받았습니다'; } catch (e) { $('uv').textContent = '인터넷 연결을 확인해 주세요'; } };
-lang(false); reload(); awake();
+lang(0); reload(); awake();
 (async () => {
   if (!/^[a-z2-7]{16}$/.test(code)) return say('받은 태블릿용 링크를 끝까지 그대로 열어 주세요.'); srv = Wait.server(CFG.url, await Wait.shopOf(code), CFG.q);
   for (;;) try { const k = await srv.one('keys'); if (!k) return say('사용할 수 없는 링크입니다.'); keys = await Wait.openKeys(k); break; } catch (e) { say('인터넷 연결을 확인하고 있습니다.'); await new Promise(r => setTimeout(r, 4000)); }
