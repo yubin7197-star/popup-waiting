@@ -25,6 +25,7 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--edge)
 .figs{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0;gap:12px}.figs b{display:block;font-size:32px;line-height:1.15}
 .next{padding-bottom:20px;display:grid;gap:10px}
 .row{display:grid;grid-template-columns:84px 1fr auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.row>b{font-size:32px;line-height:1}.row .b{display:flex;gap:8px;flex-wrap:wrap}.row.on{background:var(--sel);margin:0 -16px;padding-inline:16px}
+.log{grid-column:1/-1;border:1px solid var(--line);border-radius:4px;background:#fff}.log summary{padding:10px 14px;border:0;font-size:15px;min-height:44px}.log ol{list-style:none;margin:0;padding:0 14px 10px;display:grid;gap:6px;font-size:15px}.log li{display:flex;gap:12px;flex-wrap:wrap}
 section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight:700;border-top:1px solid var(--line)}
 /* 태블릿 접수: 왼쪽 광고, 오른쪽 접수 */
 #kiosk{height:100dvh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
@@ -140,7 +141,7 @@ const Wait = (() => {
   const lum = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
   const tone = c => { const l = lum(c), w = 1.05 / (l + .05); return { '--btn': c, '--onbtn': w >= 4.5 || w >= (l + .05) / .0588 ? '#ffffff' : '#191919', '--btnline': w < 1.6 ? '#a9a9a9' : c, '--key': w >= 4.5 ? c : '#191919' }; };
   const paintLook = (look, el = document.documentElement) => { if (look) for (const [k, v] of Object.entries(tone(look.color))) el.style.setProperty(k, v); };
-  const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+  const clock = (at, sec) => new Date(at + 9 * 36e5).toISOString().slice(11, sec ? 19 : 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
   // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
   // 화면 언어: 0 한국어, 1 영어, 2 중국어 간체, 3 일본어. 외국인 접수는 이 번호를 기록에 함께 남긴다
   const LANGS = [['ko', '한국어', '한국어'], ['en', 'English', '영어'], ['zh-CN', '中文', '중국어'], ['ja', '日本語', '일본어']];
@@ -224,7 +225,7 @@ function doPost(e) {
       if (/^look-\d/.test(id)) { const v = JSON.parse(s), l = JSON.parse(v.b); if (lk && okLook(l) && await real(id, s, v, lk)) ls.push(l); continue; }
       if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
       if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
-      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: [1, 2, 3].includes(v.f) ? v.f : 0, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: [1, 2, 3].includes(v.f) ? v.f : 0, st: 'wait', first: 0, call: 0, calls: 0, log: [], done: 0 }); }
       else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
       else if (/^s-\d{13}-/.test(k)) { if (await real(id, s, v)) ev.push(JSON.parse(v.b)); }
     } catch (e) {}
@@ -235,7 +236,7 @@ function doPost(e) {
       if (e.k === 'open' || e.k === 'close') { open = e.k === 'open'; continue; }
       const t = T.get(e.n); if (!t) continue;
       if (e.x) { if ((t.st !== 'wait' && t.st !== 'call') || typeof e.token !== 'string' || await sha(e.token) !== t.h) continue; t.by = '손님'; }
-      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.first ||= e.at; t.calls++; t.text = ''; } else if (e.k === 'smsok' || e.k === 'smsno') t.text = e.k; else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
+      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.first ||= e.at; t.calls++; t.text = ''; t.log.push({ at: e.at, r: '' }); } else if (e.k === 'smsok' || e.k === 'smsno') { t.text = e.k; if (t.log.length) t.log.at(-1).r = e.k; } else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
     }
     const list = [...T.values()].sort((a, b) => a.n - b.n);
     return { conf, look: ls.sort((a, b) => a.at - b.at).at(-1) || null, open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
@@ -261,7 +262,7 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const TITLE = document.title, CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"5c2514be164c"}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
+const TITLE = document.title, CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"fb0f3d2770e3"}, $ = i => document.getElementById(i), [code, got, token] = (location.hash.slice(1) || (CFG.url === 'demo' ? Wait.DEMO : '')).split('.'), KEY = 'popup-wait-' + code;
 let eng = null; const L = (...t) => t[eng];
 function lang(g) {
   if (eng === g) return; eng = g; const on = !!g; document.documentElement.lang = Wait.LANGS[g][0]; Wait.drawLangs($('lgs'), g, n => { $('f').reset(); $('er').hidden = true; lang(n); loop(); }); $('bt').hidden = on; $('bm').hidden = !on; $('tel').required = !on; $('ma').required = on;

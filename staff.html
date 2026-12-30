@@ -25,6 +25,7 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--edge)
 .figs{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0;gap:12px}.figs b{display:block;font-size:32px;line-height:1.15}
 .next{padding-bottom:20px;display:grid;gap:10px}
 .row{display:grid;grid-template-columns:84px 1fr auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.row>b{font-size:32px;line-height:1}.row .b{display:flex;gap:8px;flex-wrap:wrap}.row.on{background:var(--sel);margin:0 -16px;padding-inline:16px}
+.log{grid-column:1/-1;border:1px solid var(--line);border-radius:4px;background:#fff}.log summary{padding:10px 14px;border:0;font-size:15px;min-height:44px}.log ol{list-style:none;margin:0;padding:0 14px 10px;display:grid;gap:6px;font-size:15px}.log li{display:flex;gap:12px;flex-wrap:wrap}
 section h2{padding:18px 0 10px}summary{cursor:pointer;padding:18px 0;font-weight:700;border-top:1px solid var(--line)}
 /* 태블릿 접수: 왼쪽 광고, 오른쪽 접수 */
 #kiosk{height:100dvh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
@@ -147,7 +148,7 @@ const Wait = (() => {
   const lum = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
   const tone = c => { const l = lum(c), w = 1.05 / (l + .05); return { '--btn': c, '--onbtn': w >= 4.5 || w >= (l + .05) / .0588 ? '#ffffff' : '#191919', '--btnline': w < 1.6 ? '#a9a9a9' : c, '--key': w >= 4.5 ? c : '#191919' }; };
   const paintLook = (look, el = document.documentElement) => { if (look) for (const [k, v] of Object.entries(tone(look.color))) el.style.setProperty(k, v); };
-  const clock = at => new Date(at + 9 * 36e5).toISOString().slice(11, 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+  const clock = (at, sec) => new Date(at + 9 * 36e5).toISOString().slice(11, sec ? 19 : 16), span = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
   // 예상 대기 시간 = 앞에 기다리는 팀 수 × 한 팀에 걸리는 시간. 끄면 빈 글자
   // 화면 언어: 0 한국어, 1 영어, 2 중국어 간체, 3 일본어. 외국인 접수는 이 번호를 기록에 함께 남긴다
   const LANGS = [['ko', '한국어', '한국어'], ['en', 'English', '영어'], ['zh-CN', '中文', '중국어'], ['ja', '日本語', '일본어']];
@@ -231,7 +232,7 @@ function doPost(e) {
       if (/^look-\d/.test(id)) { const v = JSON.parse(s), l = JSON.parse(v.b); if (lk && okLook(l) && await real(id, s, v, lk)) ls.push(l); continue; }
       if (id.startsWith('conf-')) { const v = JSON.parse(s), c = JSON.parse(v.b); if (okConf(c) && await real(id, s, v)) cs.push(c); continue; }
       if (!id.startsWith(day)) continue; const k = id.slice(11), v = JSON.parse(s);
-      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: [1, 2, 3].includes(v.f) ? v.f : 0, st: 'wait', first: 0, call: 0, calls: 0, done: 0 }); }
+      if (/^j-\d{4}$/.test(k)) { if (Number.isInteger(v.party) && v.party >= 1 && v.party <= CAP && /^[a-f0-9]{64}$/.test(v.h) && Number.isFinite(v.at) && typeof v.p === 'string' && v.p.length < 600) T.set(+k.slice(2), { n: +k.slice(2), party: v.party, at: v.at, h: v.h, p: v.p, f: [1, 2, 3].includes(v.f) ? v.f : 0, st: 'wait', first: 0, call: 0, calls: 0, log: [], done: 0 }); }
       else if (/^x-\d{4}$/.test(k)) ev.push({ x: 1, n: +k.slice(2), at: v.at, k: 'cancel', token: v.token });
       else if (/^s-\d{13}-/.test(k)) { if (await real(id, s, v)) ev.push(JSON.parse(v.b)); }
     } catch (e) {}
@@ -242,7 +243,7 @@ function doPost(e) {
       if (e.k === 'open' || e.k === 'close') { open = e.k === 'open'; continue; }
       const t = T.get(e.n); if (!t) continue;
       if (e.x) { if ((t.st !== 'wait' && t.st !== 'call') || typeof e.token !== 'string' || await sha(e.token) !== t.h) continue; t.by = '손님'; }
-      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.first ||= e.at; t.calls++; t.text = ''; } else if (e.k === 'smsok' || e.k === 'smsno') t.text = e.k; else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
+      if (e.k === 'call') { t.st = 'call'; t.call = e.at; t.first ||= e.at; t.calls++; t.text = ''; t.log.push({ at: e.at, r: '' }); } else if (e.k === 'smsok' || e.k === 'smsno') { t.text = e.k; if (t.log.length) t.log.at(-1).r = e.k; } else if (e.k === 'back') { t.st = 'wait'; t.call = 0; t.by = ''; } else if (['in', 'miss', 'cancel'].includes(e.k)) { t.st = e.k; t.done = e.at; }
     }
     const list = [...T.values()].sort((a, b) => a.n - b.n);
     return { conf, look: ls.sort((a, b) => a.at - b.at).at(-1) || null, open, list, last: list.length ? list.at(-1).n : 0, get: n => T.get(n), ahead: n => list.filter(t => t.n < n && t.st === 'wait') };
@@ -268,10 +269,10 @@ function doPost(e) {
 })();
 if (typeof module !== 'undefined') module.exports = Wait;
 </script><script>
-const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"5c2514be164c"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
+const CFG = {"url":"https://waiting-875c0-default-rtdb.asia-southeast1.firebasedatabase.app","q":"","name":"","color":"#1f2937","v":"fb0f3d2770e3"}, $ = i => document.getElementById(i), [code, secret] = (location.hash.slice(1) || (CFG.url === 'demo' ? `${Wait.DEMO}.${Wait.SECRET}` : Wait.last('staff'))).split('.'), OUT = 'popup-wait-out-' + code;
 let srv, keys, rec = {}, conf = {}, S = null, es = null, day = Wait.today(), beat = 0, tels = new Map(), sending = false, drawing = Promise.resolve(), ask = null;
 const out = () => { try { return JSON.parse(localStorage.getItem(OUT)) || {}; } catch (e) { return {}; } }, setOut = o => localStorage.setItem(OUT, JSON.stringify(o));
-const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, MAIL = 'popup-mail-api', mapi = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(MAIL)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set();
+const SMS = 'popup-sms-api', api = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(SMS)) || null; } catch (e) { return null; } }, MAIL = 'popup-mail-api', mapi = () => { try { return CFG.url !== 'demo' && JSON.parse(localStorage.getItem(MAIL)) || null; } catch (e) { return null; } }, why = new Map(), going = new Set(), shown = new Set();
 const words = n => `${CFG.name ? `[${CFG.name}] ` : ''}대기번호 ${n}번 고객님, 입장하실 차례입니다. 매장 입구로 와 주세요.`;
 // 메일은 손님이 접수한 언어로 보낸다
 // 누가, 왜 보냈는지 적힌 메일이 스팸으로 덜 분류된다. 이름, 접수한 시각, 받은 이유를 함께 적는다. 링크는 넣지 않는다
@@ -300,10 +301,12 @@ async function paint() {
   const by = (...k) => S.list.filter(t => k.includes(t.st)), w = by('wait'), c = by('call').sort((a, b) => a.call - b.call), d = by('in', 'miss', 'cancel').sort((a, b) => b.done - a.done), live = [...w, ...c], twice = new Set(live.map(t => t.tel || t.mail).filter((x, i, a) => x && a.indexOf(x) !== i)), ppl = l => l.reduce((a, t) => a + t.party, 0), auto = !!api(), post = !!mapi(), app = t => $('sms').checked && t.tel && !auto; $('man').hidden = auto; $('auto').hidden = CFG.url === 'demo'; $('auto').className = auto ? '' : 'warn'; $('auto').textContent = `자동 문자 ${auto ? '켜짐' : '꺼짐'}, 외국인 자동 메일 ${post ? '켜짐' : '꺼짐'}.${auto && post ? ' 호출하면 바로 갑니다.' : ' 꺼진 쪽은 호출해도 자동으로 가지 않습니다.'}`;
   const kind = t => t.mail ? '메일' : '문자', sent = t => going.has(t.n) ? `, ${kind(t)} 보내는 중` : t.text === 'smsok' ? `, ${kind(t)} 보냄` : t.text === 'smsno' ? `</div><div class="warn">${kind(t)} 실패${why.has(t.n) ? ': ' + esc(why.get(t.n)) : ''}` : t.tel || t.mail ? `</div><div class="warn">${kind(t)}${t.mail ? '이' : '가'} 가지 않음: 연결 없음` : '';
   const call = (t, txt, cls = '') => app(t) ? `<a class="btn ${cls}" data-k="call" data-n="${t.n}" href="${esc(line(t))}">${txt}</a>` : `<button class="${cls}" data-k="call" data-n="${t.n}">${txt}</button>`, btn = (k, t, txt, cls = '') => `<button class="${cls}" data-k="${k}" data-n="${t.n}">${txt}</button>`;
-  const row = (t, sub, b, on) => `<div class="row ${on ? 'on' : ''}"><b>${t.n}</b><div><strong>${t.party}명</strong>${t.over && t.at < gotConf - 6e4 ? ' <span class="warn">최대 인원 초과</span>' : ''} ${t.f ? `<span class="tag">외국인 ${Wait.LANGS[t.f][2]}</span> ` : ''}${t.tel ? Wait.fmt(t.tel) : t.mail ? esc(t.mail) : t.p ? '번호 확인 안 됨' : '번호 없음'}${twice.has(t.tel || t.mail) ? ' <span class="warn">같은 연락처로 중복 접수</span>' : ''}<div class="mute">${sub}</div></div><div class="b">${b}</div></div>`;
+  // 손님마다 호출 기록을 접어 둔다. 화면을 다시 그려도 펼친 것은 그대로 둔다
+  const logs = t => t.log.length ? `<details class="log" data-l="${t.n}"${shown.has(t.n) ? ' open' : ''}><summary>호출 ${t.log.length}번</summary><ol>${t.log.map((c, i) => `<li><b>${i + 1}번째</b> ${Wait.clock(c.at, 1)} <span class="${c.r === 'smsno' ? 'warn' : 'mute'}">${!t.tel && !t.mail ? '연락처 없음' : c.r === 'smsok' ? kind(t) + ' 보냄' : c.r === 'smsno' ? kind(t) + ' 실패' : i === t.log.length - 1 && going.has(t.n) ? kind(t) + ' 보내는 중' : '자동 ' + kind(t) + ' 안 나감'}</span></li>`).join('')}</ol></details>` : '';
+  const row = (t, sub, b, on) => `<div class="row ${on ? 'on' : ''}"><b>${t.n}</b><div><strong>${t.party}명</strong>${t.over && t.at < gotConf - 6e4 ? ' <span class="warn">최대 인원 초과</span>' : ''} ${t.f ? `<span class="tag">외국인 ${Wait.LANGS[t.f][2]}</span> ` : ''}${t.tel ? Wait.fmt(t.tel) : t.mail ? esc(t.mail) : t.p ? '번호 확인 안 됨' : '번호 없음'}${twice.has(t.tel || t.mail) ? ' <span class="warn">같은 연락처로 중복 접수</span>' : ''}<div class="mute">${sub}</div></div><div class="b">${b}</div>${logs(t)}</div>`;
   $('a').textContent = `${w.length}팀 ${ppl(w)}명`; $('b').textContent = `${c.length}팀`; $('c').textContent = `${by('in').length}팀 ${ppl(by('in'))}명`;
   $('nx').innerHTML = w.length ? call(w[0], `다음 손님 호출: ${w[0].n}번 ${w[0].party}명`, 'key big') : '<p class="mute">기다리는 손님이 없습니다.</p>';
-  $('s1').hidden = !c.length; $('l1').innerHTML = c.map(t => row(t, `접수 ${Wait.clock(t.at)}, 호출 ${Wait.clock(t.first)}, ${mins(t.call)} 지남${t.calls > 1 ? ` (${t.calls}번 호출, 마지막 ${Wait.clock(t.call)})` : ''}${sent(t)}`, btn('in', t, '입장', 'key') + call(t, '다시 호출') + btn('miss', t, '부재'), 1)).join('');
+  $('s1').hidden = !c.length; $('l1').innerHTML = c.map(t => row(t, `접수 ${Wait.clock(t.at)}, 호출 ${Wait.clock(t.first)}, ${mins(t.call)} 지남${sent(t)}`, btn('in', t, '입장', 'key') + call(t, '다시 호출') + btn('miss', t, '부재'), 1)).join('');
   $('l2').innerHTML = w.map(t => row(t, `접수 ${Wait.clock(t.at)}, ${mins(t.at)} 기다림`, call(t, '호출') + btn('cancel', t, '취소'))).join('') || '<p class="mute">없음</p>';
   $('sm').textContent = `끝난 손님 ${d.length}팀`; $('l3').innerHTML = d.map(t => row(t, `접수 ${Wait.clock(t.at)}${t.first ? `, 호출 ${Wait.clock(t.first)}` : ''}, ${{ in: '입장', miss: '부재', cancel: t.by ? '손님이 취소' : '직원이 취소' }[t.st]} ${Wait.clock(t.done)}`, btn('back', t, '대기로 되돌리기'))).join('');
   $('gate').textContent = S.open ? '접수 중지' : '접수 다시 받기'; $('gate').className = S.open ? '' : 'key'; const n = Object.keys(wait).length, on = es && es.readyState === 1;
@@ -330,6 +333,7 @@ function listen() {
 }
 const confirm2 = (t, p, y, f) => { $('dt').textContent = t; $('dp').textContent = p; $('dy').textContent = y; ask = f; $('dc').returnValue = ''; $('dc').showModal(); };
 $('dc').onclose = () => { if ($('dc').returnValue === 'yes') ask(); };
+$('desk').addEventListener('click', e => { const d = e.target.closest('.log summary')?.parentNode; if (d) d.open ? shown.delete(+d.dataset.l) : shown.add(+d.dataset.l); });
 $('desk').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const n = +b.dataset.n, k = b.dataset.k; if (k === 'cancel') return confirm2(`${n}번 접수를 취소할까요?`, '손님 화면에도 취소로 나옵니다.', '취소하기', () => send(k, n));
   // 두 번 눌려 다음 손님까지 불리지 않게 한다
   if (b.closest('#nx')) { if (Date.now() - tap < 1000) return e.preventDefault(); tap = Date.now(); }
